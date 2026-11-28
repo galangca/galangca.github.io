@@ -175,6 +175,7 @@ footer p { margin: .2rem 0; }
 
 @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } html { scroll-behavior: auto; } }
 @media (max-width: 600px) {
+  html { scroll-padding-top: 8.5rem; }
   .site-nav .home { width: 100%; }
   .nav-menu { left: 0; right: auto; }
   .intro { grid-template-columns: minmax(0, 1fr); }
