@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carl Michael Galang</title>
+<meta name="robots" content="noindex">
+<script>
+  (function(){ var t=null; try{ t=localStorage.getItem('cmg-hello-theme'); }catch(e){}
+    if(t) document.documentElement.dataset.theme=t; })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..400&family=Geist:wght@400;500&family=Geist+Mono:wght@400&display=swap">
+<style>
+:root{
+  --bg:#f3f2ee; --fg:#16150f; --fg-2:#5c5a52; --fg-3:#99968c; --line:#dedbd2; --link:#3d6b5c;
+  --serif:"Fraunces",Georgia,serif; --sans:"Geist",system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#131311;--fg:#ecebe6;--fg-2:#a9a79f;--fg-3:#6f6d66;--line:#2a2926;--link:#8fc2ad}
+}
+:root[data-theme="dark"]{--bg:#131311;--fg:#ecebe6;--fg-2:#a9a79f;--fg-3:#6f6d66;--line:#2a2926;--link:#8fc2ad}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+:focus-visible{outline:1.5px solid var(--link);outline-offset:4px;border-radius:2px}
+.mono{font:400 12px/1.4 var(--mono);letter-spacing:.04em}
+
+.theme{all:unset;position:fixed;top:22px;right:26px;z-index:10;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;color:var(--fg-3);font-size:15px}
+.theme:hover{color:var(--fg)}
+.theme:focus-visible{outline:1.5px solid var(--link)}
+
+/* entrance */
+.door{min-height:100svh;display:grid;place-items:center;text-align:center;padding:24px}
+.door h1{font:300 clamp(52px,8vw,112px)/1 var(--serif);font-variation-settings:"opsz" 144;letter-spacing:-.035em;margin:0}
+.door h1 em{font-style:italic}
+.door h1 span{display:inline-block;opacity:0;transform:translateY(10px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+.door h1 span:nth-child(2){animation-delay:.18s}
+.door nav{display:flex;justify-content:center;gap:28px;margin-top:22px;opacity:0;animation:fade .8s .6s forwards}
+.door nav a{font-size:15px}
+.door .whisper{margin-top:16px;height:1.4em;color:var(--fg-3);font-size:14px;transition:opacity .25s}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
+
+/* inner pages */
+.page{display:none;max-width:680px;margin:0 auto;padding:96px 24px 120px;animation:fade .45s ease}
+body[data-view]:not([data-view="home"]) .door{display:none}
+body[data-view="about"] #about, body[data-view="research"] #research, body[data-view="papers"] #papers{display:block}
+.crumbs{position:fixed;top:0;left:0;right:0;z-index:5;display:none;gap:22px;align-items:center;padding:22px 26px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body[data-view]:not([data-view="home"]) .crumbs{display:flex}
+.crumbs .back{font:italic 300 20px var(--serif);color:var(--fg);margin-right:auto}
+.crumbs .back:hover{text-decoration:none;color:var(--link)}
+.crumbs a[aria-current="page"]{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+.crumbs .links{display:flex;gap:22px;margin-right:44px}
+
+.page h2{font:300 clamp(36px,5vw,52px)/1.05 var(--serif);letter-spacing:-.025em;margin:0 0 28px}
+.page h2 em{font-style:italic}
+.page p{margin:0 0 1.15em;color:var(--fg-2)}
+.page p.lead{font:300 22px/1.45 var(--serif);color:var(--fg);font-variation-settings:"opsz" 24}
+.page h3{font:400 13px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);margin:48px 0 14px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 18px;margin:0;font-size:15px}
+.kv dt{color:var(--fg-3)}
+.kv dd{margin:0}
+.stats{display:flex;gap:36px;flex-wrap:wrap;margin:8px 0 0}
+.stats b{display:block;font:300 34px/1 var(--serif);color:var(--fg)}
+.stats span{color:var(--fg-3);font-size:13px}
+
+.thread{padding:22px 0;border-top:1px solid var(--line)}
+.thread:last-of-type{border-bottom:1px solid var(--line)}
+.thread .row{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.thread h4{font:400 24px/1.2 var(--serif);margin:0;letter-spacing:-.01em}
+.thread .n{color:var(--fg-3)}
+.thread p{margin:8px 0 0}
+
+.filters{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 24px}
+.filters button{all:unset;cursor:pointer;color:var(--fg-3);font-size:14px}
+.filters button[aria-pressed="true"]{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+.filters button:hover{color:var(--fg)}
+.filters button:focus-visible{outline:1.5px solid var(--link);outline-offset:3px}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{display:grid;grid-template-columns:52px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.pl .y{color:var(--fg-3);padding-top:3px}
+.pl a{font:400 17px/1.4 var(--serif);color:var(--fg)}
+.pl a:hover{color:var(--link)}
+.pl .au{font-size:14px;color:var(--fg-2);margin-top:3px}
+.pl .au b{font-weight:500;color:var(--fg)}
+.pl .v{font-size:14px;color:var(--fg-3);font-style:italic}
+.pl .st{font-style:normal;color:var(--link);margin-left:8px}
+
+.foot{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--fg-3)}
+
+@media (max-width:560px){
+  .door nav{gap:20px;flex-wrap:wrap}
+  .crumbs{padding:16px 16px;gap:16px}
+  .crumbs .links{gap:16px;margin-right:36px}
+  .crumbs .back{font-size:18px}
+  .page{padding:84px 16px 96px}
+  .theme{top:14px;right:12px}
+  .kv{grid-template-columns:1fr;gap:0}
+  .kv dd{margin-bottom:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .door h1 span,.door nav{animation:none;opacity:1;transform:none}
+  .page{animation:none}
+}
+</style>
+</head>
+<body data-view="home">
+<button class="theme" id="theme" type="button" aria-label="Toggle light and dark">◐</button>
+
+<header class="crumbs" aria-label="Site">
+  <a class="back" href="#">Hello.</a>
+  <nav class="links" aria-label="Sections">
+    <a href="#about">About</a><a href="#research">Research</a><a href="#papers">Papers</a><a href="../../cv.html">CV</a>
+  </nav>
+</header>
+
+<main>
+  <section class="door" aria-label="Welcome">
+    <div>
+      <h1><span>Hello,</span> <span><em>other mind.</em></span></h1>
+      <nav aria-label="Main">
+        <a href="#about" data-w="Who I am, and what I’m asking">About</a>
+        <a href="#research" data-w="Agency, empathy, and minds that aren’t human">Research</a>
+        <a href="#papers" data-w="Thirty-four of them, 2017 to now">Papers</a>
+        <a href="../../cv.html" data-w="The formal version">CV</a>
+      </nav>
+      <div class="whisper" id="whisper" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <article class="page" id="about" aria-labelledby="h-about">
+    <h2 id="h-about">I’m <em>Carl Michael Galang</em>.</h2>
+    <p class="lead">A cognitive scientist studying how people understand other minds — human, and increasingly, otherwise.</p>
+    <p>I’m a Postdoctoral Research Fellow at the McMaster Digital Transformation Research Centre, DeGroote School of Business, working with Milena Head and Khaled Hassanein. I want to help answer what I think is one of the most important questions in the social and cognitive sciences right now: how can we shape human–AI interaction so that it leads to human flourishing?</p>
+    <p>Lately that means digital sentience. Whether AI systems have morally relevant experience is unresolved, so how people <em>perceive</em> AI sentience matters in its own right. It can go wrong in both directions: systems that can suffer treated as tools, or systems that can’t treated as minds — and over-trusted, under-supervised, and more persuasive than they should be.</p>
+    <h3>Before this</h3>
+    <dl class="kv">
+      <dt>Berlin</dt><dd>Marie Skłodowska-Curie Fellow with Marcel Brass, Humboldt-Universität — agency and action control</dd>
+      <dt>McMaster</dt><dd>PhD in social cognitive neuroscience with Sukhvinder Obhi — the neuroscience of empathy for pain</dd>
+      <dt>Toronto</dt><dd>BSc in cognitive science and philosophy — a final paper on the extended mind</dd>
+    </dl>
+    <h3>So far</h3>
+    <div class="stats"><div><b>28</b><span>peer-reviewed papers</span></div><div><b>18</b><span>as first author</span></div><div><b>605</b><span>citations</span></div><div><b>13</b><span>h-index</span></div></div>
+    <h3>Say hello</h3>
+    <p><a href="mailto:galangc@mcmaster.ca">galangc@mcmaster.ca</a> · <a href="https://scholar.google.com/citations?user=iZGbEqEAAAAJ&amp;hl=en">Scholar</a> · <a href="https://orcid.org/0000-0002-4088-8476">ORCID</a> · <a href="https://www.linkedin.com/in/cmgalang">LinkedIn</a></p>
+    <div class="foot">This website was designed by generative AI. The research and scholarly work are my own, with collaborators credited where applicable.</div>
+  </article>
+
+  <article class="page" id="research" aria-labelledby="h-research">
+    <h2 id="h-research">Three <em>threads</em>.</h2>
+    <p class="lead">One question underneath them: how does one mind make sense of another — and of itself?</p>
+    <div class="thread"><div class="row"><h4>Agency &amp; control</h4><span class="n mono">16 papers</span></div><p>How we experience our own actions, coordinate with others, and come to feel in control — individually and together.</p></div>
+    <div class="thread"><div class="row"><h4>Empathy</h4><span class="n mono">14 papers</span></div><p>How we respond to others’ experiences, including pain, and how social context shapes those responses.</p></div>
+    <div class="thread"><div class="row"><h4>Human–AI</h4><span class="n mono">3 papers</span></div><p>How AI use affects cognition, how we mentally represent AI as social agents, and how human–AI interaction can be improved. And a little machine psychology.</p></div>
+    <h3>Methods</h3>
+    <p>EEG · TMS · psychophysiology · behavioural experiments · quantitative modelling. Also some <a href="../../tools/index.html">research tools</a>.</p>
+  </article>
+
+  <article class="page" id="papers" aria-labelledby="h-papers">
+    <h2 id="h-papers"><em>Papers</em>.</h2>
+    <div class="filters" id="filters" role="group" aria-label="Filter by thread"></div>
+    <ol class="pl" id="pl"></ol>
+  </article>
+</main>
+
+<script>
+const PAPERS = [{"s": "preprints", "y": 2026, "t": ["human-ai"], "u": "https://doi.org/10.31234/osf.io/2mb7x_v2", "ti": "The face of ChatGPT: Using reverse correlation to reveal mental representations of AI.", "au": "Galang, C.M., Hassanein, K., Head, M., & Obhi, S.S.", "v": "PsyArXiv / OSF preprint", "first": true}, {"s": "preprints", "y": 2026, "t": ["agency"], "u": "https://doi.org/10.31234/osf.io/eycr8_v1", "ti": "When the clock lies: Intention reports can be biased by authoritative suggestion.", "au": "Dominik, T., Shum, Y.H., Galang, C.M., & Brass, M.", "v": "PsyArXiv / OSF preprint", "first": false}, {"s": "preprints", "y": 2019, "t": ["metascience"], "u": "https://osf.io/bnh7p", "ti": "Introducing a Framework for Open and Reproducible Research Training (FORRT).", "au": "Azevedo, F., Parsons, S., Micheli, L., Strand, J., Rinke, E., \u2026, Galang, C.M., \u2026 & FORRT", "v": "PsyArXiv / OSF preprint", "first": false}, {"s": "under-review", "y": 2026, "t": ["agency"], "u": "https://osf.io/preprints/psyarxiv/3rvnt_v1", "ti": "The Face of Agency: A Reverse Correlation Study.", "au": "Bou Saba, S., Galang, C.M., & Brass, M.", "v": "Under Review at Communications Psychology", "first": false}, {"s": "under-review", "y": 2026, "t": ["agency"], "u": "https://dx.doi.org/10.2139/ssrn.7289291", "ti": "The Sense of Agency During Collective Rule-Breaking.", "au": "Nisanci, S., Formica, S., Brass, M., & Galang, C.M.", "v": "Under Review at Cognition", "first": false}, {"s": "under-review", "y": 2026, "t": ["human-ai"], "u": "https://doi.org/10.31234/osf.io/gbnfq_v1", "ti": "Multimodal Large Language Models Encode Implicit Gender Bias.", "au": "Nisanci, S., Bou Saba, S., Galang, C.M., & Brass, M.", "v": "Under Review at PNAS", "first": false}, {"s": "published", "y": 2026, "t": ["agency", "empathy"], "u": "https://www.sciencedirect.com/science/article/pii/S1053810026001248", "ti": "Social Exclusion Does Not Affect Interval Estimation of Action-Outcome Events.", "au": "Galang, C.M., Biswas, M., Luk, M., & Brass, M.", "v": "Consciousness and Cognition, 144, 104116.", "first": true}, {"s": "published", "y": 2026, "t": ["human-ai", "agency"], "u": "https://www.sciencedirect.com/science/article/pii/S0001691826011674", "ti": "The intentional stance does not modulate the automatic imitation bias against robots.", "au": "Galang, C.M., Hassanein, K., & Head, M.", "v": "Acta Psychologica, 107366.", "first": true}, {"s": "published", "y": 2026, "t": ["agency"], "u": "https://www.sciencedirect.com/science/article/pii/S0001691826008590", "ti": "Us and Them: Anticipated Imitation Between Groups.", "au": "Marschner, M., Galang, C.M., & Brass, M.", "v": "Acta Psychologica, 267, 107058.", "first": false}, {"s": "published", "y": 2026, "t": ["metascience"], "u": "https://www.nature.com/articles/s41586-025-09844-9", "ti": "Investigating the analytical robustness of the social and behavioural sciences.", "au": "Aczel, B., Szaszi, B., Clelland, H. T., Kovacs, M., Schulz-K\u00fcmpel, H., Holzmeister, F., \u2026 , Galang, C.M., \u2026 & Nosek, B. A.", "v": "Nature, 652,  135-142.", "first": false}, {"s": "published", "y": 2025, "t": ["agency"], "u": "https://psycnet.apa.org/fulltext/2026-67710-001.html", "ti": "Sense of Agency during Group Control.", "au": "Galang, C.M., Cracco, E., Chirkov, V., Obhi, S.S., & Brass, M.", "v": "Journal of Experimental Psychology: General, 154(12), 3392-3404.", "first": true}, {"s": "published", "y": 2025, "t": ["empathy"], "u": "https://www.sciencedirect.com/science/article/pii/S0010945225002825?via%3Dihub", "ti": "Motor preparation during pain observation does not influence event-related Mu/Beta desynchronization.", "au": "Galang, C.M., Jenkins, M., Sanders, T., Vijh, R., & Obhi, S.S.", "v": "Cortex, 193, 160-170.", "first": true}, {"s": "published", "y": 2025, "t": ["agency"], "u": "https://link.springer.com/article/10.1007/s00426-025-02178-1", "ti": "Moderate Manipulation to Somatosensory Feedback Does Not Affect Libet-style Intentional Action.", "au": "Shum, Y.H., Galang, C.M., & Brass, M.", "v": "Psychological Research, 89(140), 1-13.", "first": false}, {"s": "published", "y": 2025, "t": ["agency"], "u": "https://www.sciencedirect.com/science/article/pii/S1053810025000650", "ti": "Preliminary evidence for a selective agency-boosting effect of psychosocial stress.", "au": "Edwards, S., Galang, C.M., Fung, K., Knight, A., & Obhi, S.S.", "v": "Consciousness and Cognition, 131, 103872.", "first": false}, {"s": "published", "y": 2025, "t": ["agency"], "u": "https://www.sciencedirect.com/science/article/pii/S1053810025000443", "ti": "Temporal binding during deliberate rule breaking.", "au": "Galang, C.M., Akan, A., Pfister, R., & Brass, M.", "v": "Consciousness and Cognition, 130, 103851.", "first": true}, {"s": "published", "y": 2024, "t": ["agency"], "u": "https://www.sciencedirect.com/science/article/pii/S1053810024000990", "ti": "Using a Veto Paradigm to Investigate the Decision Models in Explaining Libet-style Experiments.", "au": "Shum, Y.H., Galang, C.M., & Brass, M.", "v": "Consciousness and Cognition, 124, 103732.", "first": false}, {"s": "published", "y": 2024, "t": ["agency"], "u": "https://www.sciencedirect.com/science/article/pii/S0010027724001173", "ti": "Anticipated imitation of multiple agents.", "au": "Galang, C.M., Cracco, E., & Brass, M.", "v": "Cognition, 249, 105831.", "first": true}, {"s": "published", "y": 2024, "t": ["empathy"], "u": "https://www.nature.com/articles/s44271-024-00077-6", "ti": "Defining key concepts for mental state attribution.", "au": "Quesque, F., Apperly, I, Baillargeon, R., [...], Galang, C.M., [...], & Brass, M.", "v": "Communications Psychology, 2(29), 1-5.", "first": false}, {"s": "published", "y": 2022, "t": ["agency", "empathy"], "u": "https://link.springer.com/article/10.1007/s00221-022-06508-2", "ti": "Empathic pain observation does not influence automatic imitation in an online setting.", "au": "Galang, C.M. & Obhi, S.S.", "v": "Experimental Brain Research, 241, 263-276.", "first": true}, {"s": "published", "y": 2022, "t": ["agency"], "u": "https://www.sciencedirect.com/science/article/abs/pii/S0149763422002482?via%3Dihub", "ti": "The Sense of Agency for Brain Disorders: A Comprehensive Review and Proposed Framework.", "au": "Malik, R., Galang, C.M., & Finger, E.", "v": "Neuroscience and Biobehavioral Reviews, 139, 104759.", "first": false}, {"s": "published", "y": 2022, "t": ["other"], "u": "https://onlinelibrary.wiley.com/doi/10.1111/cogs.13179", "ti": "Cognitive Science in a Nutshell.", "au": "Mekik, C.S. & Galang, C.M.", "v": "Cognitive Science, 46, e13179.", "first": false}, {"s": "published", "y": 2021, "t": ["empathy"], "u": "https://ccsenet.org/journal/index.php/ijps/article/view/0/46332", "ti": "Blatant Dehumanization is Not Influenced by Dual Identity Labels: Evidence from the Canadian Context.", "au": "Galang, C.M., Ku, M., & Obhi, S.S.", "v": "International Journal of Psychological Studies, 13(4), 62-74.", "first": true}, {"s": "published", "y": 2021, "t": ["agency", "metascience"], "u": "https://www.sciencedirect.com/science/article/pii/S1053810021001434?dgcid=author", "ti": "Studying Sense of Agency Online: Testing the robustness of the intentional binding effect using an online sample.", "au": "Galang, C.M., Malik, R., Kinley, I., & Obhi, S.S.", "v": "Consciousness and Cognition, 95, 103217.", "first": true}, {"s": "published", "y": 2021, "t": ["empathy"], "u": "https://doi.org/10.1080/17470919.2021.1886165", "ti": "Exploring the relationship between social power and the ERP components of empathy for pain.", "au": "Galang, C.M., Jenkins, M., Fahim, G., & Obhi, S.S.", "v": "Social Neuroscience, 16, 174-188.", "first": true}, {"s": "published", "y": 2021, "t": ["empathy"], "u": "https://link.springer.com/article/10.1007%2Fs00221-020-05990-w", "ti": "Investigating the effects of pain observation on approach and withdrawal actions.", "au": "Galang, C.M., Pichtikova, M., Sanders, T., & Obhi, S.S.", "v": "Experimental Brain Research, 239, 847-856.", "first": true}, {"s": "published", "y": 2021, "t": ["empathy"], "u": "https://journals.physiology.org/doi/abs/10.1152/jn.00600.2020", "ti": "To Move or Not to Move: Motor cortical output is enhanced during pain observation regardless of motor preparation state.", "au": "Galang, C.M. & Obhi, S.S.", "v": "Journal of Neurophysiology, 125, 599-605.", "first": true}, {"s": "published", "y": 2021, "t": ["empathy"], "u": "https://doi.org/10.3389/fpsyg.2021.588934", "ti": "Exploring the Relationship Between Empathy, Self-Construal Style, and Self-Reported Social Distancing Tendencies During the COVID-19 Pandemic.", "au": "Galang, C.M., Johnson, D., & Obhi, S.S.", "v": "Frontiers in Psychology, 12, 588934.", "first": true}, {"s": "published", "y": 2020, "t": ["agency", "empathy"], "u": "https://www.sciencedirect.com/science/article/pii/S0001691819304640?via%3Dihub", "ti": "Automatic imitation does not predict levels of generosity during a modified dictator game.", "au": "Galang, C.M. & Obhi, S.S.", "v": "Acta Psychologica, 204, 103022.", "first": true}, {"s": "published", "y": 2020, "t": ["empathy"], "u": "https://www.tandfonline.com/doi/full/10.1080/17470919.2019.1674686", "ti": "Exploring the Effects of Visual Perspective on the ERP Components of Empathy for Pain.", "au": "Galang, C.M., Jenkins, M., & Obhi, S.S.", "v": "Social Neuroscience, 15(2), 186-198.", "first": true}, {"s": "published", "y": 2020, "t": ["empathy"], "u": "https://www.tandfonline.com/doi/full/10.1080/02699931.2019.1625307", "ti": "Please Empathize! Instructions to empathize strengthen response facilitation after pain observation.", "au": "Galang, C.M. & Obhi, S.S.", "v": "Cognition and Emotion, 34(2), 316-328.", "first": true}, {"s": "published", "y": 2019, "t": ["empathy"], "u": "https://www.tandfonline.com/doi/abs/10.1080/17588928.2018.1504763", "ti": "Social Power and Frontal Alpha Asymmetry.", "au": "Galang, C.M. & Obhi, S.S.", "v": "Cognitive Neuroscience, 10(1), 44-56.", "first": true}, {"s": "published", "y": 2018, "t": ["other"], "u": "http://journals.sagepub.com/eprint/kZ7yRdYhkuE7AWyNabJZ/full", "ti": "The effect of scrambling upright and inverted faces on the N170.", "au": "Civile, C., Elchlepp, H., McLaren, R., Galang, C.M., Lavric, A., & McLaren, I.P.L.", "v": "Quarterly Journal of Experimental Psychology, 71(11), 2464-2476.", "first": false}, {"s": "published", "y": 2017, "t": ["empathy"], "u": "https://link.springer.com/article/10.1007%2Fs00221-017-5070-9", "ti": "Observing painful events in others leads to a temporally extended general response facilitation in the self.", "au": "Galang, C.M., Naish, K.R., Arbabi, K., & Obhi, S.S.", "v": "Experimental Brain Research, 235(11), 3469-3477.", "first": true}, {"s": "published", "y": 2017, "t": ["agency"], "u": "https://link.springer.com/article/10.1007%2Fs00221-016-4837-8", "ti": "Effects of intentional movement preparation on response times to symbolic and imitative cues.", "au": "Naish, K.R., Rajagobal, A., Galang, C.M., Sartori, L., & Obhi, S.S.", "v": "Experimental Brain Research, 235(3), 753-61.", "first": false}];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* routing: #about / #research / #papers, back button returns to the door */
+function route(){
+  const v = (location.hash || "#").slice(1);
+  const view = ["about","research","papers"].includes(v) ? v : "home";
+  document.body.dataset.view = view;
+  document.querySelectorAll(".crumbs .links a").forEach(a=>{ if (a.hash===`#${view}`) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  document.title = view==="home" ? "Carl Michael Galang" : `${view[0].toUpperCase()+view.slice(1)} — Carl Michael Galang`;
+  scrollTo(0,0);
+  if (view!=="home") $(view).querySelector("h2").focus({preventScroll:true});
+}
+document.querySelectorAll(".page h2").forEach(h=>h.tabIndex=-1);
+addEventListener("hashchange", route); route();
+addEventListener("keydown", e => { if (e.key==="Escape" && document.body.dataset.view!=="home") location.hash = ""; });
+
+/* the door's whisper line */
+const w = $("whisper");
+document.querySelectorAll(".door nav a").forEach(a=>{
+  const show = () => { w.style.opacity = 1; w.textContent = a.dataset.w; };
+  const hide = () => { w.style.opacity = 0; };
+  a.addEventListener("pointerenter", show); a.addEventListener("focus", show);
+  a.addEventListener("pointerleave", hide); a.addEventListener("blur", hide);
+});
+
+/* theme */
+$("theme").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme==="dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try{ localStorage.setItem("cmg-hello-theme", root.dataset.theme); }catch(e){}
+};
+
+/* papers */
+const THREADS = [["all","All"],["agency","Agency"],["empathy","Empathy"],["human-ai","Human–AI"],["metascience","Metascience"],["other","Other"]];
+const status = p => p.s==="published" ? "" : p.s==="preprints" ? "preprint" : "under review";
+const rank = p => p.s==="published" ? 0 : 1;
+let filter = "all";
+$("filters").innerHTML = THREADS.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
+$("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (b){ filter = b.dataset.k; render(); } });
+function render(){
+  document.querySelectorAll("#filters button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.k===filter)));
+  const list = PAPERS.filter(p=>filter==="all" || p.t.includes(filter)).sort((a,b)=>(rank(b)-rank(a))||(b.y-a.y));
+  $("pl").innerHTML = list.map(p=>`<li><span class="y mono">${p.y}</span><div><a href="${esc(p.u)}">${esc(p.ti)}</a><div class="au">${esc(p.au).replace("Galang, C.M.","<b>Galang, C.M.</b>")}</div><div class="v">${esc(p.v)}${status(p)?`<span class="st mono">${status(p)}</span>`:""}</div></div></li>`).join("");
+}
+render();
+</script>
+</body>
+</html>
