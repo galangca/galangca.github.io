@@ -264,10 +264,16 @@
     </div>
   </header>
 
-  <!-- TYPE FILTER BAR -->
-  <div id="typeBar" class="shrink-0 bg-[var(--sidebar)] border-b border-[var(--border)] px-2.5 md:px-3.5 py-1.5 flex items-center justify-between gap-2 text-xs">
-    <div id="typePills" class="flex flex-nowrap md:flex-wrap items-center gap-1.5 overflow-x-auto md:overflow-visible no-scrollbar min-w-0 flex-1"></div>
-    <div id="searchStatus" class="shrink-0 text-xs text-[var(--muted-foreground)] flex items-center gap-1.5 whitespace-nowrap"></div>
+  <!-- TYPE & AI-OUTCOME FILTER BAR -->
+  <div id="typeBar" class="shrink-0 bg-[var(--sidebar)] border-b border-[var(--border)] px-2.5 md:px-3.5 py-1.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5 lg:gap-2 text-xs">
+    <div class="flex items-center justify-between gap-2 min-w-0 lg:flex-1">
+      <div id="typePills" class="flex flex-nowrap md:flex-wrap items-center gap-1.5 overflow-x-auto md:overflow-visible no-scrollbar min-w-0 flex-1"></div>
+      <div id="searchStatus" class="lg:hidden shrink-0 text-xs text-[var(--muted-foreground)] flex items-center gap-1.5 whitespace-nowrap"></div>
+    </div>
+    <div class="flex items-center justify-between lg:justify-end gap-2 min-w-0 lg:pl-2.5 lg:border-l lg:border-[var(--border)]">
+      <div id="outcomeToggle" class="flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar min-w-0" role="group" aria-label="Filter cases and studies by AI outcome"></div>
+      <div id="searchStatusDesktop" class="hidden lg:flex shrink-0 text-xs text-[var(--muted-foreground)] items-center gap-1.5 whitespace-nowrap pl-2 border-l border-[var(--border)]"></div>
+    </div>
   </div>
 
   <!-- MAIN WORKSPACE + INSPECTOR -->
@@ -510,6 +516,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     view: 'map',
     activeTypes: new Set(TYPE_ORDER),
     activeEdgeTypes: new Set(EDGE_ORDER),
+    outcomeLens: 'all',      // 'all' | 'worked' | 'mixed' | 'failed' (cases & studies)
     search: '',
     selectedId: null,
     hoveredId: null,
@@ -619,11 +626,83 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     };
   }
 
-  // Search indexing (include newly added rich fields!)
+  // Transparent AI-outcome classification across the 43 company cases & 55 empirical studies
+  // (18 descriptive/measurement/exposure studies stay outside the 3-way split and show under "All")
+  const CASE_OUTCOME_OVERRIDES = {
+    'c:wpp-open-ai-platform': 'failed',
+    'c:uk-department-for-business-and-trade-copilot-pilot': 'mixed',
+    'c:ashurst-generative-ai-trials': 'mixed',
+    'c:shopify-reflexive-ai-memo': 'mixed',
+    'c:fiverr-ai-first-restructuring': 'mixed'
+  };
+  const STUDY_OUTCOME_LENS = {
+    // Clear positive AI performance / adoption benefit (6)
+    's:ai-triage-in-breast-screening': 'worked',
+    's:chatgpt-writing-experiment': 'worked',
+    's:explainable-ai-visual-inspection': 'worked',
+    's:ai-capability-and-firm-performance': 'worked',
+    's:small-business-ai-adoption-and-hiring': 'worked',
+    's:us-small-employer-firms-ai-survey': 'worked',
+    // Clear negative outcome, slowdown, skill/safety/cognitive harm, or null productivity effect (11)
+    's:developers-slower-with-ai': 'failed',
+    's:endoscopist-skill-after-ai': 'failed',
+    's:shadow-learning': 'failed',
+    's:vicious-circles-of-skill-erosion': 'failed',
+    's:your-brain-on-chatgpt': 'failed',
+    's:ai-adoption-and-psychological-safety': 'failed',
+    's:ai-job-insecurity-and-knowledge-hiding': 'failed',
+    's:social-penalty-for-using-ai': 'failed',
+    's:chatbots-and-the-labour-market-denmark': 'failed',
+    's:firm-data-on-ai-four-countries': 'failed',
+    's:critical-thinking-and-trust-in-ai': 'failed',
+    // Mixed, conditional, uneven across groups/tasks, or trade-offs (20)
+    's:jagged-frontier': 'mixed',
+    's:human-ai-combinations-meta-analysis': 'mixed',
+    's:ai-tutor-without-guardrails': 'mixed',
+    's:ai-business-mentor-kenya': 'mixed',
+    's:generative-ai-at-work': 'mixed',
+    's:who-captures-ai-coding-gains': 'mixed',
+    's:copilot-field-experiment-66-firms': 'mixed',
+    's:ai-scribe-randomised-trial': 'mixed',
+    's:genai-sales-experiments-online-retail': 'mixed',
+    's:ai-knowledge-and-delegation': 'mixed',
+    's:ai-technostress-and-adoption': 'mixed',
+    's:oecd-ai-surveys-employers-workers': 'mixed',
+    's:state-of-ai-2025-survey': 'mixed',
+    's:individual-adoption-vs-organisational-maturity': 'mixed',
+    's:genai-and-startup-employment': 'mixed',
+    's:ai-exposure-and-occupational-mobility': 'mixed',
+    's:young-workers-in-ai-exposed-jobs': 'mixed',
+    's:genai-adopters-and-junior-hiring': 'mixed',
+    's:freelance-demand-after-chatgpt': 'mixed',
+    's:freelance-postings-after-chatgpt': 'mixed'
+  };
+  const OUTCOME_LENS_META = {
+    worked: { label: 'Worked', badge: 'AI Worked', token: '--success' },
+    mixed:  { label: 'Mixed',  badge: 'Mixed / Conditional', token: '--warning' },
+    failed: { label: 'Failed', badge: 'AI Failed', token: '--error' }
+  };
+
+  function classifyOutcomeLens(n) {
+    if (n.t === 'case') {
+      if (CASE_OUTCOME_OVERRIDES[n.id]) return CASE_OUTCOME_OVERRIDES[n.id];
+      if (n.outcome === 'Went wrong') return 'failed';
+      if (n.outcome === 'Partly walked back') return 'mixed';
+      return 'worked';
+    }
+    if (n.t === 'study') {
+      return STUDY_OUTCOME_LENS[n.id] || null;
+    }
+    return null;
+  }
+
+  // Search indexing (include newly added rich fields + outcome lens!)
   NODES.forEach(n => {
+    n.outcome_lens = classifyOutcomeLens(n);
+    n.outcome_label = n.outcome_lens ? OUTCOME_LENS_META[n.outcome_lens].badge : '';
     n._blob = [
       n.id, n.title, n.sum, n.theme, n.theme_hint, n.stage, n.prio, n.ev,
-      (n.flags || []).join(' '), n.company, n.business, n.outcome, (n.tasks || []).join(' '),
+      (n.flags || []).join(' '), n.company, n.business, n.outcome, n.outcome_label, (n.tasks || []).join(' '),
       n.authors, n.year, n.paper, n.source, n.design, n.design_note, n.doi,
       n.claim, n.correct, n.scope, n.verdict, n.pub,
       n.val, n.unit, n.line, n.quote, n.caveat, n.pop, n.src,
@@ -871,26 +950,89 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       refreshAll();
     });
 
+    // Render AI-Outcome segmented toggle (Cases + Studies: All / Worked / Mixed / Failed)
+    const outcomeEl = document.getElementById('outcomeToggle');
+    if (outcomeEl) {
+      const oCounts = { worked: 0, mixed: 0, failed: 0 };
+      NODES.forEach(n => {
+        if (n.outcome_lens && nodeMatchesSearch(n)) oCounts[n.outcome_lens]++;
+      });
+      const opts = [
+        { k: 'all',    lbl: 'All',    cnt: null,           dot: null },
+        { k: 'worked', lbl: 'Worked', cnt: oCounts.worked, dot: '--success' },
+        { k: 'mixed',  lbl: 'Mixed',  cnt: oCounts.mixed,  dot: '--warning' },
+        { k: 'failed', lbl: 'Failed', cnt: oCounts.failed, dot: '--error' }
+      ];
+      outcomeEl.innerHTML = `<span class="shrink-0 text-[var(--muted-foreground)] mr-0.5 whitespace-nowrap" title="Filter company cases & empirical studies by outcome">AI result:</span>` +
+        opts.map(o => {
+          const act = state.outcomeLens === o.k;
+          const actStyle = act && o.dot
+            ? `border-color: var(${o.dot}); background: color-mix(in srgb, var(${o.dot}) 18%, transparent); color: var(--foreground);`
+            : '';
+          return `
+            <button data-outcome="${o.k}" type="button" aria-pressed="${act}"
+              class="outcome-pill shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium transition-all ${act ? (o.dot ? '' : 'pill-active') : 'border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}"
+              style="${actStyle}">
+              ${o.dot ? `<span class="w-2 h-2 rounded-full shrink-0" style="background: var(${o.dot});"></span>` : ''}
+              <span>${o.lbl}</span>
+              ${o.cnt !== null ? `<span class="font-mono text-[var(--muted-foreground)]">${o.cnt}</span>` : ''}
+            </button>`;
+        }).join('');
+
+      outcomeEl.querySelectorAll('.outcome-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.outcome;
+          state.outcomeLens = (state.outcomeLens === next && next !== 'all') ? 'all' : next;
+          if (state.outcomeLens !== 'all') {
+            state.activeTypes.add('case');
+            state.activeTypes.add('study');
+            state.spotlight = 'all';
+            const spEl = document.getElementById('mapSpotlight');
+            if (spEl) spEl.value = 'all';
+            if (state.view === 'map' && state.selectedId) {
+              const cur = NODE_MAP.get(state.selectedId);
+              if (!cur || cur.outcome_lens !== state.outcomeLens) {
+                state.selectedId = null;
+                renderInspector();
+              }
+            }
+            if (state.view === 'beds' && state.bedTab !== 'all' && state.bedTab !== 'case' && state.bedTab !== 'study') {
+              state.bedTab = 'all';
+              state.bedFilter = 'All';
+            }
+          }
+          syncMobileMapPopovers();
+          refreshAll();
+        });
+      });
+    }
+
     const vis = getVisibleNodes();
-    const narrowed = state.search || state.activeTypes.size < TYPE_ORDER.length || state.spotlight !== 'all';
-    const statusEl = document.getElementById('searchStatus');
-    statusEl.innerHTML = `
-      <span><span class="hidden sm:inline">Showing </span><strong class="text-[var(--foreground)]">${vis.length}</strong><span class="hidden sm:inline"> / </span><span class="sm:hidden">/</span>${NODES.length}${state.search ? `<span class="hidden sm:inline"> matching “${esc(state.search)}”</span>` : ''}</span>
-      ${narrowed ? `<button id="btnResetFilters" class="px-1.5 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)]">Reset</button>` : ''}
+    const outcomeCount = state.outcomeLens !== 'all'
+      ? vis.filter(n => n.outcome_lens === state.outcomeLens).length
+      : null;
+    const narrowed = state.search || state.activeTypes.size < TYPE_ORDER.length || state.spotlight !== 'all' || state.outcomeLens !== 'all';
+    const statusHtml = `
+      <span><span class="hidden sm:inline">Showing </span><strong class="text-[var(--foreground)]">${outcomeCount !== null ? outcomeCount : vis.length}</strong><span class="hidden sm:inline"> / </span><span class="sm:hidden">/</span>${outcomeCount !== null ? `${vis.length}` : `${NODES.length}`}${state.search ? `<span class="hidden sm:inline"> matching “${esc(state.search)}”</span>` : ''}</span>
+      ${narrowed ? `<button type="button" class="btn-reset-filters px-1.5 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)]">Reset</button>` : ''}
     `;
-    const resetBtn = document.getElementById('btnResetFilters');
-    if (resetBtn) {
+    ['searchStatus', 'searchStatusDesktop'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = statusHtml;
+    });
+    document.querySelectorAll('.btn-reset-filters').forEach(resetBtn => {
       resetBtn.addEventListener('click', () => {
         state.search = '';
         document.getElementById('globalSearch').value = '';
         state.activeTypes = new Set(TYPE_ORDER);
         state.spotlight = 'all';
+        state.outcomeLens = 'all';
         document.getElementById('mapSpotlight').value = 'all';
         state.bedFilter = 'All';
         syncMobileMapPopovers();
         refreshAll();
       });
-    }
+    });
   }
 
   function renderEdgeLegend() {
@@ -1596,6 +1738,19 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       });
     }
     const spotlightActive = state.spotlight !== 'all';
+    const outcomeActive = state.outcomeLens !== 'all';
+    const outcomeMatchIds = new Set();
+    const outcomeNeighborIds = new Set();
+    if (outcomeActive) {
+      visList.forEach(n => {
+        if (n.outcome_lens === state.outcomeLens) {
+          outcomeMatchIds.add(n.id);
+          (ADJ.get(n.id) || []).forEach(e => {
+            if (state.activeEdgeTypes.has(e.rel)) outcomeNeighborIds.add(e.target);
+          });
+        }
+      });
+    }
 
     // Evidence Rings faint circular guides
     if (state.layout === 'radial') {
@@ -1659,13 +1814,16 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       const isFocusEdge = focusId && (e.u === focusId || e.v === focusId);
       const isSpotEdge = (state.spotlight === 'edge:missing' && e.rel === 'missing') ||
                          (state.spotlight === 'edge:source_match' && e.inferred);
+      const isOutcomeEdge = outcomeActive && (outcomeMatchIds.has(e.u) || outcomeMatchIds.has(e.v));
 
       if (focusId && !isFocusEdge) {
+        ctx.globalAlpha = 0.04;
+      } else if (outcomeActive && !isOutcomeEdge) {
         ctx.globalAlpha = 0.04;
       } else if (spotlightActive && !isSpotEdge && !(nodeMatchesSpotlight(a) && nodeMatchesSpotlight(b))) {
         ctx.globalAlpha = 0.06;
       } else {
-        ctx.globalAlpha = isFocusEdge ? 0.90 : (isSpotEdge ? 0.80 : (e.inferred ? 0.20 : 0.28));
+        ctx.globalAlpha = isFocusEdge ? 0.90 : (isOutcomeEdge ? 0.52 : (isSpotEdge ? 0.80 : (e.inferred ? 0.20 : 0.28)));
       }
 
       const em = EDGE_META[e.rel] || { token: '--border', dash: 'solid' };
@@ -1704,21 +1862,27 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       const isHovered = n.id === state.hoveredId;
       const isNeighbor = focusId && focusNeighbors.has(n.id);
       const spotMatch = nodeMatchesSpotlight(n);
+      const outcomeMatch = outcomeActive && outcomeMatchIds.has(n.id);
+      const outcomeAdj = outcomeActive && !outcomeMatch && outcomeNeighborIds.has(n.id);
 
       let alpha = 0.94;
       if (focusId && !isNeighbor) alpha = 0.15;
+      else if (outcomeActive && !outcomeMatch && !isSelected) alpha = outcomeAdj ? 0.42 : 0.13;
       else if (spotlightActive && !spotMatch && !isSelected) alpha = 0.16;
 
       ctx.save();
       ctx.globalAlpha = alpha;
       const fill = pal.types[n.t] || pal.primary;
+      const outcomeCol = outcomeMatch
+        ? (state.outcomeLens === 'worked' ? pal.success : (state.outcomeLens === 'mixed' ? pal.warning : pal.error))
+        : null;
 
-      // Halo for selected / hovered / spotlighted
-      if (isSelected || isHovered || (spotlightActive && spotMatch)) {
+      // Halo for selected / hovered / outcome-matched / spotlighted
+      if (isSelected || isHovered || outcomeMatch || (spotlightActive && spotMatch)) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, r + (isSelected ? 5.5 : 4), 0, Math.PI * 2);
-        ctx.fillStyle = fill;
-        ctx.globalAlpha = isSelected ? 0.30 : 0.20;
+        ctx.arc(p.x, p.y, r + (isSelected ? 5.5 : (outcomeMatch ? 5 : 4)), 0, Math.PI * 2);
+        ctx.fillStyle = outcomeCol || fill;
+        ctx.globalAlpha = isSelected ? 0.30 : (outcomeMatch ? 0.28 : 0.20);
         ctx.fill();
         ctx.globalAlpha = alpha;
       }
@@ -1736,10 +1900,14 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
         ctx.fill();
       }
 
-      // Ring indicator for selected/hovered, contested/went-wrong/needs-correcting, or strong/confirmed
+      // Ring indicator for selected/hovered, active outcome lens, contested/went-wrong/needs-correcting, or strong/confirmed
       if (isSelected || isHovered) {
         ctx.lineWidth = 2.2;
         ctx.strokeStyle = pal.fg;
+        ctx.stroke();
+      } else if (outcomeMatch && outcomeCol) {
+        ctx.lineWidth = 2.1;
+        ctx.strokeStyle = outcomeCol;
         ctx.stroke();
       } else if (n.outcome === 'Went wrong' || (n.flags || []).includes('Contested') || n.verdict === 'Needs correcting' || n.verdict === 'No support found') {
         ctx.lineWidth = 1.7;
@@ -1757,6 +1925,8 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
           nodesToLabel.push({ n, p, r, priority: 1000 });
         } else if (focusId && isNeighbor) {
           nodesToLabel.push({ n, p, r, priority: 100 + n.deg });
+        } else if (!focusId && outcomeMatch && cam.zoom > 0.72) {
+          nodesToLabel.push({ n, p, r, priority: 50 + n.deg });
         } else if (!focusId && cam.zoom > 1.25 && n.deg >= 6) {
           nodesToLabel.push({ n, p, r, priority: n.deg });
         }
@@ -2179,10 +2349,10 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
   function badgeColorStyle(label) {
     if (!label) return '';
     const l = String(label).toLowerCase();
-    if (l === 'strong' || l === 'confirmed' || l === 'measured result') return 'border-color: var(--success); color: var(--success);';
+    if (l === 'strong' || l === 'confirmed' || l === 'measured result' || l === 'ai worked') return 'border-color: var(--success); color: var(--success);';
     if (l === 'moderate' || l === 'do first' || l === 'company-reported result') return 'border-color: var(--chart-1); color: var(--chart-1);';
-    if (l === 'emerging' || l === 'context-dependent' || l === 'partly walked back') return 'border-color: var(--warning); color: var(--warning);';
-    if (l === 'went wrong' || l === 'contested' || l === 'needs correcting' || l === 'no support found') return 'border-color: var(--error); color: var(--error);';
+    if (l === 'emerging' || l === 'context-dependent' || l === 'partly walked back' || l === 'mixed / conditional') return 'border-color: var(--warning); color: var(--warning);';
+    if (l === 'went wrong' || l === 'contested' || l === 'needs correcting' || l === 'no support found' || l === 'ai failed') return 'border-color: var(--error); color: var(--error);';
     return '';
   }
 
@@ -2452,6 +2622,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     if (n.ev) badges.push(n.ev);
     if (n.stage) badges.push(n.stage);
     if (n.prio) badges.push(n.prio);
+    if (n.outcome_label) badges.push(n.outcome_label);
     if (n.outcome) badges.push(n.outcome);
     if (n.verdict) badges.push(n.verdict);
     if (n.line) badges.push(n.line);
@@ -2721,6 +2892,9 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       state.spotlight = 'all';
       document.getElementById('mapSpotlight').value = 'all';
     }
+    if (state.outcomeLens !== 'all' && n.outcome_lens !== state.outcomeLens) {
+      state.outcomeLens = 'all';
+    }
     if (state.layout === 'force' && state.hideUnlinked && n.deg === 0) {
       state.hideUnlinked = false;
       document.getElementById('toggleHideUnlinked').checked = false;
@@ -2741,6 +2915,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
 
   function triggerSpotlightOnMap(spotVal) {
     state.selectedId = null;
+    state.outcomeLens = 'all';
     state.search = '';
     document.getElementById('globalSearch').value = '';
     const reqTypes = SPOTLIGHT_TYPES[spotVal] || TYPE_ORDER;
@@ -2944,6 +3119,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
 
     // Filter items
     let items = getVisibleNodes();
+    if (state.outcomeLens !== 'all') items = items.filter(n => n.outcome_lens === state.outcomeLens);
     if (state.bedTab !== 'all') items = items.filter(n => n.t === state.bedTab);
     if (state.bedFilter && state.bedFilter !== 'All') {
       const f = state.bedFilter;
@@ -2989,6 +3165,9 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       ${items.map(n => {
         const m = TYPE_META[n.t];
         const tag = n.ev || n.outcome || n.verdict || n.line || n.design || '';
+        const outcomeBadge = n.outcome_label
+          ? `<span class="badge-chip" style="${badgeColorStyle(n.outcome_label)}">${esc(n.outcome_label)}</span>`
+          : '';
         const figPrefix = n.t === 'figure'
           ? (n.is_numeric
               ? `${n.val}${n.num !== undefined && n.low !== undefined ? ` [${n.low}–${n.high}]` : ''} ${n.unit}`
@@ -3006,7 +3185,10 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
                   ${shapeIconSvg(n.t, 11)}
                   <span class="truncate">${m.short}${n.theme ? ' · ' + esc(n.theme) : ''}</span>
                 </span>
-                ${tag ? `<span class="badge-chip" style="${badgeColorStyle(tag)}">${esc(tag)}</span>` : ''}
+                <span class="flex flex-wrap items-center gap-1">
+                  ${outcomeBadge}
+                  ${tag ? `<span class="badge-chip" style="${badgeColorStyle(tag)}">${esc(tag)}</span>` : ''}
+                </span>
               </div>
               <h3 class="text-xs font-semibold text-[var(--foreground)] leading-snug break-words">${esc(n.title)}</h3>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed line-clamp-3 break-words">${esc(snippet)}</p>
