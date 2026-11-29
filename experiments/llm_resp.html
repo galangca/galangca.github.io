@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Workplace Evaluation Study</title>
+  <link rel="icon" href="../assets/images/favicon.png">
 
   <script src="https://unpkg.com/jspsych@8.3.0"></script>
   <link href="https://unpkg.com/jspsych@8.3.0/css/jspsych.css" rel="stylesheet">
@@ -29,7 +30,7 @@
     }
 
     * { box-sizing: border-box; }
-    html { background: var(--canvas); }
+    html { background: var(--canvas); -webkit-text-size-adjust: 100%; }
 
     body {
       margin: 0;
@@ -42,6 +43,7 @@
 
     .jspsych-display-element {
       min-height: 100vh;
+      min-height: 100dvh;
       font-family: Georgia, "Times New Roman", serif;
       font-size: 17px;
       line-height: 1.6;
@@ -378,19 +380,29 @@
     a { color: var(--accent); }
     a:focus-visible { outline: 3px solid rgba(23, 105, 170, 0.4); outline-offset: 3px; }
 
+    .paper-card, .scenario-card, .likert-question, .consent-copy { overflow-wrap: anywhere; }
+
     @media (max-width: 700px) {
-      #jspsych-content { width: min(100% - 22px, 800px); padding-top: 18px; }
-      .paper-card, .scenario-card { padding: 26px 22px; }
+      #jspsych-content { width: min(100% - 24px, 800px); padding: 18px 0 40px; }
+      .paper-card, .scenario-card, .split-scenario .scenario-card { padding: 22px 18px; }
       .study-facts { grid-template-columns: 1fr; }
       .study-fact { min-height: 0; }
       .likert-item { padding-left: 15px; padding-right: 15px; }
-      .likert-scale { grid-template-columns: 1fr; gap: 5px; }
-      .likert-option { flex-direction: row; gap: 10px; padding: 9px 12px; font-size: 14px; text-align: left; }
+      .likert-scale { grid-template-columns: 1fr; gap: 6px; }
+      .likert-option { flex-direction: row; gap: 10px; min-height: 44px; padding: 10px 12px; font-size: 14px; text-align: left; }
       .likert-num { min-width: 1em; }
+      .choice-label { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; margin: 6px 0; padding: 6px 0; }
+      .choice-label input { margin-right: 0; margin-top: 4px; flex: 0 0 auto; }
+      .consent-label { min-height: 44px; }
+      .consent-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+      .consent-actions .jspsych-btn { margin: 0 !important; }
+      .number-field, .text-field { max-width: 100%; font-size: 16px; }
+      .jspsych-btn { min-height: 44px; }
     }
 
     @media (max-width: 440px) {
-      .jspsych-btn { width: calc(100% - 16px); }
+      .jspsych-btn { width: 100%; margin: 18px 0 0 !important; }
+      .consent-actions .jspsych-btn { width: 100%; margin: 0 !important; }
     }
 
     @media (prefers-reduced-motion: reduce) {

@@ -114,8 +114,14 @@
       margin: 0;
       padding: 0;
       height: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 100vw;
       overflow: hidden;
       font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .thin-scroll {
+      -webkit-overflow-scrolling: touch;
     }
     .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .thin-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -123,6 +129,11 @@
       background: var(--border);
       border-radius: 9999px;
     }
+    .no-scrollbar {
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
     .tab-active {
       background: var(--primary);
       color: var(--primary-foreground);
@@ -146,6 +157,9 @@
       line-height: 1.35;
       border: 1px solid var(--card-border);
       white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .inspector-overlay {
       position: absolute;
@@ -155,6 +169,13 @@
       z-index: 25;
       width: min(400px, 92vw);
       box-shadow: -8px 0 28px color-mix(in srgb, var(--foreground) 16%, transparent);
+    }
+    @media (max-width: 767px) {
+      .inspector-overlay {
+        width: 100%;
+        max-width: 28rem;
+        border-left: none;
+      }
     }
     details > summary { list-style: none; cursor: pointer; }
     details > summary::-webkit-details-marker { display: none; }
@@ -169,9 +190,11 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased flex flex-col h-full text-xs">
 
   <!-- TOP HEADER -->
-  <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border)]" style="background: color-mix(in srgb, var(--primary) 15%, var(--card));">
+  <header class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-2.5 md:px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 md:gap-2">
+    <!-- Brand / Title -->
+    <div class="flex items-center gap-2 md:gap-2.5 min-w-0 flex-1 lg:flex-initial order-1">
+      <a href="index.html" class="md:hidden shrink-0 h-7 w-7 rounded-md border border-[var(--border)] bg-[var(--background)] flex items-center justify-center text-xs font-mono text-[var(--muted-foreground)] hover:text-[var(--primary)]" title="Back to Tools" aria-label="Back to Tools">←</a>
+      <div class="hidden sm:flex w-8 h-8 rounded-lg items-center justify-center shrink-0 border border-[var(--border)]" style="background: color-mix(in srgb, var(--primary) 15%, var(--card));">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"></circle>
           <circle cx="5" cy="6" r="2"></circle>
@@ -185,7 +208,7 @@
         </svg>
       </div>
       <div class="min-w-0">
-        <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)] leading-tight mb-0.5 flex-wrap">
+        <div class="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)] leading-tight mb-0.5 flex-wrap">
           <a href="../index.html" class="hover:text-[var(--primary)] transition-colors">← ~/cmg</a>
           <span aria-hidden="true">/</span>
           <a href="index.html" class="hover:text-[var(--primary)] transition-colors">tools</a>
@@ -193,38 +216,24 @@
           <a href="ai-adoption-garden-about.html" class="hover:text-[var(--primary)] underline decoration-dotted underline-offset-2 transition-colors">about</a>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-sm font-semibold font-mono tracking-tight truncate">AI Adoption Evidence Garden</h1>
-          <span id="headerStats" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+          <h1 class="text-xs sm:text-sm font-semibold font-mono tracking-tight truncate">AI Adoption Evidence Garden</h1>
+          <span id="headerStats" class="hidden xl:inline text-xs text-[var(--muted-foreground)] font-mono"></span>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)] truncate">
+        <p class="hidden md:block text-xs text-[var(--muted-foreground)] truncate">
           Data: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--link)]">CC BY 4.0</a>, Paweł Szczęsny,
           <a href="https://www.ai-first.company/data/" target="_blank" rel="noopener noreferrer" class="underline text-[var(--link)] inline-flex items-center gap-0.5">ai-first.company<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>
         </p>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 flex-wrap">
-      <!-- Search -->
-      <div class="relative flex items-center">
-        <input id="globalSearch" type="search" placeholder="Search records..."
-          class="w-40 xl:w-56 text-xs pl-2.5 pr-6 py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
-        <kbd class="pointer-events-none absolute right-2 text-xs font-mono text-[var(--muted-foreground)] opacity-70">/</kbd>
-      </div>
-
-      <!-- View Switcher -->
-      <nav class="flex items-center bg-[var(--background)] border border-[var(--border)] rounded-md p-0.5 text-xs" aria-label="Primary views">
-        <button data-view="map" class="view-btn px-2 xl:px-2.5 py-1 rounded font-medium transition-colors tab-active" title="Shortcut: 1">Constellation Map</button>
-        <button data-view="beds" class="view-btn px-2 xl:px-2.5 py-1 rounded font-medium transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Shortcut: 2">Garden Beds</button>
-        <button data-view="matrix" class="view-btn px-2 xl:px-2.5 py-1 rounded font-medium transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Shortcut: 3">Theme × Evidence</button>
-        <button data-view="walks" class="view-btn px-2 xl:px-2.5 py-1 rounded font-medium transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Shortcut: 4">Guided Walks</button>
-      </nav>
-
+    <!-- Utility Controls: About, Inspector, Theme (Row 1 right on mobile/tablet; far right on desktop) -->
+    <div class="flex items-center gap-1 md:gap-1.5 shrink-0 order-2 lg:order-3">
       <!-- About Link -->
       <a href="ai-adoption-garden-about.html" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium text-[var(--foreground)] transition-colors" title="About this tool and data attribution">About</a>
 
       <!-- Collapsible Inspector Toggle -->
       <button id="btnToggleInspector" class="px-2 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium flex items-center gap-1.5 transition-colors" title="Toggle Evidence Inspector (Shortcut: i)">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="hidden sm:inline shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/>
         </svg>
         <span>Inspector</span>
@@ -235,12 +244,30 @@
         <span id="themeIcon" aria-hidden="true">☾</span>
       </button>
     </div>
+
+    <!-- Primary Views + Search (Row 2 on mobile/tablet; inline before utility controls on desktop) -->
+    <div class="flex items-center gap-1.5 w-full lg:w-auto min-w-0 order-3 lg:order-2 lg:ml-auto">
+      <!-- View Switcher -->
+      <nav class="order-1 lg:order-2 flex-1 lg:flex-initial min-w-0 flex items-center bg-[var(--background)] border border-[var(--border)] rounded-md p-0.5 text-xs overflow-x-auto no-scrollbar whitespace-nowrap" aria-label="Primary views">
+        <button data-view="map" class="view-btn shrink-0 px-2 xl:px-2.5 py-1 rounded font-medium transition-colors tab-active" title="Shortcut: 1">Constellation Map</button>
+        <button data-view="beds" class="view-btn shrink-0 px-2 xl:px-2.5 py-1 rounded font-medium transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Shortcut: 2">Garden Beds</button>
+        <button data-view="matrix" class="view-btn shrink-0 px-2 xl:px-2.5 py-1 rounded font-medium transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Shortcut: 3">Theme × Evidence</button>
+        <button data-view="walks" class="view-btn shrink-0 px-2 xl:px-2.5 py-1 rounded font-medium transition-colors text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Shortcut: 4">Guided Walks</button>
+      </nav>
+
+      <!-- Search (text-base on mobile prevents iOS Safari auto-zoom on focus) -->
+      <div class="order-2 lg:order-1 relative flex items-center shrink-0">
+        <input id="globalSearch" type="search" placeholder="Search..."
+          class="w-28 focus:w-40 sm:w-44 sm:focus:w-44 xl:w-56 xl:focus:w-56 transition-[width] text-base sm:text-xs leading-tight pl-2 sm:pl-2.5 pr-2 sm:pr-6 py-1 sm:py-1.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+        <kbd class="hidden sm:inline pointer-events-none absolute right-2 text-xs font-mono text-[var(--muted-foreground)] opacity-70">/</kbd>
+      </div>
+    </div>
   </header>
 
   <!-- TYPE FILTER BAR -->
-  <div id="typeBar" class="shrink-0 bg-[var(--sidebar)] border-b border-[var(--border)] px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-    <div id="typePills" class="flex flex-wrap items-center gap-1.5"></div>
-    <div id="searchStatus" class="text-xs text-[var(--muted-foreground)] flex items-center gap-2"></div>
+  <div id="typeBar" class="shrink-0 bg-[var(--sidebar)] border-b border-[var(--border)] px-2.5 md:px-3.5 py-1.5 flex items-center justify-between gap-2 text-xs">
+    <div id="typePills" class="flex flex-nowrap md:flex-wrap items-center gap-1.5 overflow-x-auto md:overflow-visible no-scrollbar min-w-0 flex-1"></div>
+    <div id="searchStatus" class="shrink-0 text-xs text-[var(--muted-foreground)] flex items-center gap-1.5 whitespace-nowrap"></div>
   </div>
 
   <!-- MAIN WORKSPACE + INSPECTOR -->
@@ -251,65 +278,97 @@
 
       <!-- VIEW 1: CONSTELLATION MAP -->
       <section id="view-map" class="view-pane flex-1 min-h-0 relative flex flex-col">
-        <!-- Map floating controls -->
-        <div class="absolute top-2.5 left-2.5 right-2.5 z-10 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
-          <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
-            <div class="floating-surface border border-[var(--border)] rounded-md p-1 flex items-center gap-1 shadow-sm text-xs">
-              <span class="px-1.5 text-[var(--muted-foreground)]">Layout:</span>
-              <button data-layout="garden" class="layout-btn px-2 py-0.5 rounded font-medium tab-active">Clustered Garden</button>
-              <button data-layout="radial" class="layout-btn px-2 py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Evidence Rings</button>
-              <button data-layout="force" class="layout-btn px-2 py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Force Network</button>
+        <!-- Mobile compact corner controls (collapsed by default on <768px) -->
+        <div class="md:hidden absolute top-2 left-2 right-2 z-10 flex items-center justify-between gap-2 pointer-events-none">
+          <button id="btnMobileControls" type="button" aria-expanded="false" aria-controls="mapControlsPanel"
+            class="pointer-events-auto floating-surface border border-[var(--border)] rounded-full px-3 py-1.5 shadow-sm text-xs font-medium text-[var(--foreground)] flex items-center gap-1.5 hover:border-[var(--primary)]">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+            <span>Controls</span>
+            <span id="mobileControlsDot" class="hidden w-1.5 h-1.5 rounded-full" style="background: var(--primary);"></span>
+          </button>
+
+          <div class="pointer-events-auto floating-surface border border-[var(--border)] rounded-full p-0.5 flex items-center gap-0.5 shadow-sm text-xs">
+            <button type="button" class="btn-zoom-in h-7 w-7 rounded-full hover:bg-[var(--sidebar)] font-semibold flex items-center justify-center" title="Zoom in" aria-label="Zoom in">+</button>
+            <button type="button" class="btn-zoom-out h-7 w-7 rounded-full hover:bg-[var(--sidebar)] font-semibold flex items-center justify-center" title="Zoom out" aria-label="Zoom out">−</button>
+            <button type="button" class="btn-zoom-fit h-7 px-2.5 rounded-full hover:bg-[var(--sidebar)] font-medium flex items-center justify-center" title="Fit map">Fit</button>
+          </div>
+        </div>
+
+        <!-- Map floating controls (Desktop: always visible top bar; Mobile: toggleable popover) -->
+        <div id="mapControlsPanel" class="hidden md:flex absolute top-12 md:top-2.5 left-2 md:left-2.5 right-2 md:right-2.5 z-10 flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2 md:gap-1.5 p-2.5 md:p-0 rounded-lg md:rounded-none border md:border-0 border-[var(--border)] floating-surface md:bg-transparent md:backdrop-blur-none shadow-lg md:shadow-none md:pointer-events-none max-w-sm md:max-w-none">
+          <div class="md:hidden flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--border)]">
+            <span class="font-semibold text-xs text-[var(--foreground)]">Map Controls</span>
+            <button id="btnCloseMobileControls" type="button" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" aria-label="Close map controls">× Close</button>
+          </div>
+          <div class="flex flex-col md:flex-row md:flex-wrap md:items-center gap-2 md:gap-1.5 pointer-events-auto">
+            <div class="md:floating-surface md:border md:border-[var(--border)] rounded-md md:p-1 flex flex-wrap items-center gap-1 md:shadow-sm text-xs">
+              <span class="md:px-1.5 text-[var(--muted-foreground)] w-full md:w-auto mb-0.5 md:mb-0">Layout:</span>
+              <button data-layout="garden" class="layout-btn px-2 py-1 md:py-0.5 rounded font-medium tab-active">Clustered Garden</button>
+              <button data-layout="radial" class="layout-btn px-2 py-1 md:py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Evidence Rings</button>
+              <button data-layout="force" class="layout-btn px-2 py-1 md:py-0.5 rounded font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Force Network</button>
             </div>
 
-            <div class="floating-surface border border-[var(--border)] rounded-md p-1 flex items-center gap-1 shadow-sm text-xs">
-              <span class="px-1.5 text-[var(--muted-foreground)]">Spotlight:</span>
-              <select id="mapSpotlight" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-1.5 py-0.5 text-xs focus:outline-none"></select>
+            <div class="md:floating-surface md:border md:border-[var(--border)] rounded-md md:p-1 flex flex-col md:flex-row md:items-center gap-1 md:shadow-sm text-xs">
+              <span class="md:px-1.5 text-[var(--muted-foreground)]">Spotlight:</span>
+              <select id="mapSpotlight" class="w-full md:w-auto max-w-full bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-1.5 py-1 md:py-0.5 text-base sm:text-xs focus:outline-none"></select>
             </div>
 
-            <div class="floating-surface border border-[var(--border)] rounded-md p-1 flex items-center gap-1 shadow-sm text-xs">
-              <button id="btnZoomIn" class="px-2 py-0.5 rounded hover:bg-[var(--sidebar)]" title="Zoom in">+</button>
-              <button id="btnZoomOut" class="px-2 py-0.5 rounded hover:bg-[var(--sidebar)]" title="Zoom out">−</button>
-              <button id="btnResetView" class="px-2 py-0.5 rounded hover:bg-[var(--sidebar)]" title="Fit map (Shortcut: f)">Fit</button>
-              <label class="flex items-center gap-1 px-1.5 cursor-pointer text-[var(--muted-foreground)]">
+            <div class="md:floating-surface md:border md:border-[var(--border)] rounded-md md:p-1 flex flex-wrap items-center gap-1.5 md:gap-1 md:shadow-sm text-xs">
+              <button id="btnZoomIn" class="hidden md:inline-block btn-zoom-in px-2 py-0.5 rounded hover:bg-[var(--sidebar)]" title="Zoom in">+</button>
+              <button id="btnZoomOut" class="hidden md:inline-block btn-zoom-out px-2 py-0.5 rounded hover:bg-[var(--sidebar)]" title="Zoom out">−</button>
+              <button id="btnResetView" class="hidden md:inline-block btn-zoom-fit px-2 py-0.5 rounded hover:bg-[var(--sidebar)]" title="Fit map (Shortcut: f)">Fit</button>
+              <label class="flex items-center gap-1.5 md:gap-1 md:px-1.5 py-0.5 cursor-pointer text-[var(--muted-foreground)]">
                 <input id="toggleLabels" type="checkbox" checked class="accent-[var(--primary)]" />
                 Labels
               </label>
-              <label id="wrapHideUnlinked" class="hidden items-center gap-1 px-1.5 cursor-pointer text-[var(--muted-foreground)] border-l border-[var(--border)]">
+              <label id="wrapHideUnlinked" class="hidden items-center gap-1.5 md:gap-1 px-1.5 py-0.5 cursor-pointer text-[var(--muted-foreground)] md:border-l border-[var(--border)]">
                 <input id="toggleHideUnlinked" type="checkbox" class="accent-[var(--primary)]" />
                 <span id="lblHideUnlinked">Hide unlinked</span>
               </label>
             </div>
           </div>
 
-          <div class="pointer-events-auto">
-            <button id="btnShapeKey" class="floating-surface border border-[var(--border)] rounded-md px-2.5 py-1 shadow-sm text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]">
+          <div class="pointer-events-auto pt-1 md:pt-0 border-t md:border-t-0 border-[var(--border)]">
+            <button id="btnShapeKey" class="w-full md:w-auto floating-surface border border-[var(--border)] rounded-md px-2.5 py-1.5 md:py-1 shadow-sm text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]">
               Shapes &amp; Rings
             </button>
           </div>
         </div>
 
         <!-- Shape & Ring Legend Popover -->
-        <div id="shapeKeyPanel" class="hidden absolute top-14 right-2.5 z-10 floating-surface border border-[var(--border)] rounded-lg p-3 shadow-md text-xs space-y-2 max-w-xs">
+        <div id="shapeKeyPanel" class="hidden absolute top-12 md:top-14 left-2 md:left-auto right-2 md:right-2.5 z-20 floating-surface border border-[var(--border)] rounded-lg p-3 shadow-md text-xs space-y-2 md:max-w-xs">
           <div class="flex items-center justify-between gap-2 font-semibold text-[var(--foreground)]">
             <span>Node Shapes &amp; Evidence Rings</span>
-            <button id="btnCloseShapeKey" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1" aria-label="Close legend">×</button>
+            <button id="btnCloseShapeKey" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1.5 py-0.5" aria-label="Close legend">×</button>
           </div>
           <div id="shapeKeyBody" class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[var(--muted-foreground)]"></div>
           <div class="pt-2 border-t border-[var(--border)] space-y-1 text-[var(--muted-foreground)]">
             <div class="flex items-center gap-2">
-              <span class="inline-block w-3 h-3 rounded-full border-2" style="border-color: var(--error);"></span>
+              <span class="inline-block w-3 h-3 shrink-0 rounded-full border-2" style="border-color: var(--error);"></span>
               <span>Contested · Went wrong · Needs correcting</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="inline-block w-3 h-3 rounded-full border-2" style="border-color: var(--success);"></span>
+              <span class="inline-block w-3 h-3 shrink-0 rounded-full border-2" style="border-color: var(--success);"></span>
               <span>Strong evidence · Confirmed · Measured</span>
             </div>
-            <div class="text-[var(--muted-foreground)] pt-0.5">Drag any node to untangle · Click background to clear</div>
+            <div class="text-[var(--muted-foreground)] pt-0.5">Pinch to zoom · Drag to pan · Tap node to inspect</div>
           </div>
         </div>
 
-        <!-- Interactive Edge Legend (Bottom Left) -->
-        <div id="edgeLegend" class="absolute bottom-2.5 left-2.5 right-2.5 z-10 floating-surface border border-[var(--border)] rounded-md px-2.5 py-1.5 text-xs shadow-sm flex flex-wrap items-center gap-1.5"></div>
+        <!-- Mobile Edge Legend Toggle Pill (Bottom Left on <768px) -->
+        <button id="btnMobileLinks" type="button" aria-expanded="false" aria-controls="edgeLegend"
+          class="md:hidden absolute bottom-2 left-2 z-10 floating-surface border border-[var(--border)] rounded-full px-3 py-1.5 shadow-sm text-xs font-medium text-[var(--foreground)] flex items-center gap-1.5 hover:border-[var(--primary)]">
+          <span class="inline-block w-3 h-0.5 rounded-full" style="background: var(--primary);"></span>
+          <span id="mobileLinksLabel">Links</span>
+        </button>
+
+        <!-- Interactive Edge Legend (Desktop: always visible bottom bar; Mobile: toggleable popover) -->
+        <div id="edgeLegend" class="hidden md:flex absolute bottom-12 md:bottom-2.5 left-2 md:left-2.5 right-2 md:right-2.5 z-10 floating-surface border border-[var(--border)] rounded-lg md:rounded-md px-2.5 py-2 md:py-1.5 text-xs shadow-lg md:shadow-sm flex-wrap items-center gap-1.5 max-h-[45%] overflow-y-auto thin-scroll"></div>
 
         <!-- Hover tooltip -->
         <div id="mapTooltip" class="hidden pointer-events-none fixed z-30 max-w-xs bg-[var(--card)] border border-[var(--border)] rounded-md px-2.5 py-2 shadow-lg text-xs"></div>
@@ -320,36 +379,38 @@
 
       <!-- VIEW 2: GARDEN BEDS (CARDS + PAYBACK FIGURES EXPLORER + ASSESSMENT MATRIX) -->
       <section id="view-beds" class="view-pane hidden flex-1 min-h-0 flex flex-col overflow-hidden">
-        <div id="bedsToolbar" class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-3.5 py-2 flex flex-wrap items-center gap-2 text-xs"></div>
-        <div id="bedsContent" class="flex-1 min-h-0 overflow-y-auto thin-scroll p-4"></div>
+        <div id="bedsToolbar" class="shrink-0 bg-[var(--card)] border-b border-[var(--border)] px-2.5 md:px-3.5 py-2 flex flex-col md:flex-row md:flex-wrap md:items-center gap-2 text-xs"></div>
+        <div id="bedsContent" class="flex-1 min-h-0 overflow-y-auto thin-scroll p-2.5 sm:p-4"></div>
       </section>
 
       <!-- VIEW 3: THEME × EVIDENCE MATRIX -->
-      <section id="view-matrix" class="view-pane hidden flex-1 min-h-0 overflow-y-auto thin-scroll p-4 space-y-5"></section>
+      <section id="view-matrix" class="view-pane hidden flex-1 min-h-0 overflow-y-auto thin-scroll p-2.5 sm:p-4 space-y-4 sm:space-y-5"></section>
 
       <!-- VIEW 4: GUIDED WALKS -->
-      <section id="view-walks" class="view-pane hidden flex-1 min-h-0 overflow-y-auto thin-scroll p-4 space-y-4"></section>
+      <section id="view-walks" class="view-pane hidden flex-1 min-h-0 overflow-y-auto thin-scroll p-2.5 sm:p-4 space-y-4"></section>
     </main>
 
     <!-- NARROW-VIEWPORT BACKDROP FOR OVERLAY INSPECTOR -->
-    <div id="inspectorBackdrop" class="hidden absolute inset-0 z-20" style="background: color-mix(in srgb, var(--background) 55%, transparent);"></div>
+    <div id="inspectorBackdrop" class="hidden absolute inset-0 z-20" style="background: color-mix(in srgb, var(--background) 60%, transparent);"></div>
 
     <!-- RIGHT EVIDENCE INSPECTOR DRAWER -->
     <aside id="inspector" class="w-96 shrink-0 bg-[var(--card)] border-l border-[var(--border)] flex flex-col min-h-0 overflow-hidden">
       <div class="shrink-0 px-3.5 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Evidence Inspector</span>
-          <span id="trailCount" class="text-xs text-[var(--muted-foreground)] font-mono"></span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] truncate">Evidence Inspector</span>
+          <span id="trailCount" class="text-xs text-[var(--muted-foreground)] font-mono shrink-0"></span>
         </div>
-        <div class="flex items-center gap-1">
-          <button id="btnBackTrail" class="hidden text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="Previous node">← Back</button>
-          <button id="btnClearSel" class="hidden text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="Clear selection (Esc)">Clear</button>
-          <button id="btnCollapseInspector" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="Collapse Inspector (i)">×</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnBackTrail" class="hidden text-xs px-2.5 py-1 md:px-2 md:py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="Previous node">← Back</button>
+          <button id="btnClearSel" class="hidden text-xs px-2.5 py-1 md:px-2 md:py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)]" title="Clear selection (Esc)">Clear</button>
+          <button id="btnCollapseInspector" class="text-xs px-2.5 py-1 md:px-2 md:py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--foreground)] md:text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium inline-flex items-center gap-1" title="Collapse Inspector (i)" aria-label="Close Evidence Inspector">
+            <span aria-hidden="true">×</span><span class="md:hidden">Close</span>
+          </button>
         </div>
       </div>
       <!-- Clickable breadcrumb trail bar -->
-      <div id="trailBar" class="hidden shrink-0 px-3.5 py-1.5 bg-[var(--sidebar)] border-b border-[var(--border)] flex items-center gap-1 overflow-x-auto thin-scroll text-xs"></div>
-      <div id="inspectorBody" class="flex-1 min-h-0 overflow-y-auto thin-scroll p-3.5 space-y-3.5 text-xs"></div>
+      <div id="trailBar" class="hidden shrink-0 px-3.5 py-1.5 bg-[var(--sidebar)] border-b border-[var(--border)] flex items-center gap-1 overflow-x-auto no-scrollbar text-xs"></div>
+      <div id="inspectorBody" class="flex-1 min-h-0 overflow-y-auto thin-scroll p-3.5 space-y-3.5 text-xs overscroll-contain"></div>
     </aside>
 
   </div>
@@ -449,6 +510,8 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     showLabels: true,
     hideUnlinked: false,
     inspectorOpen: !isNarrowInit,
+    mobileControlsOpen: false,
+    mobileLinksOpen: false,
     bedTab: 'all',
     bedFilter: 'All',
     bedSort: 'links',
@@ -655,7 +718,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       </div>`).join('');
   }
 
-  // ===== RESPONSIVE COLLAPSIBLE INSPECTOR =====
+  // ===== RESPONSIVE COLLAPSIBLE INSPECTOR & MOBILE MAP POPOVERS =====
   function syncInspectorLayout() {
     const aside = document.getElementById('inspector');
     const backdrop = document.getElementById('inspectorBackdrop');
@@ -669,8 +732,55 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     toggleBtn.classList.toggle('pill-active', state.inspectorOpen);
   }
 
+  function syncMobileMapPopovers() {
+    const isMobile = window.innerWidth < 768;
+    const ctrlPanel = document.getElementById('mapControlsPanel');
+    const ctrlBtn = document.getElementById('btnMobileControls');
+    const ctrlDot = document.getElementById('mobileControlsDot');
+    const linksPanel = document.getElementById('edgeLegend');
+    const linksBtn = document.getElementById('btnMobileLinks');
+
+    if (ctrlPanel) {
+      const showCtrl = !isMobile || state.mobileControlsOpen;
+      ctrlPanel.classList.toggle('hidden', !showCtrl);
+      ctrlPanel.classList.toggle('flex', showCtrl);
+    }
+    if (ctrlBtn) {
+      ctrlBtn.setAttribute('aria-expanded', String(isMobile && state.mobileControlsOpen));
+      ctrlBtn.classList.toggle('pill-active', isMobile && state.mobileControlsOpen);
+    }
+    if (ctrlDot) {
+      const nonDefault = state.layout !== 'garden' || state.spotlight !== 'all' || !state.showLabels || state.hideUnlinked;
+      ctrlDot.classList.toggle('hidden', !nonDefault);
+    }
+    if (linksPanel) {
+      const showLinks = !isMobile || state.mobileLinksOpen;
+      linksPanel.classList.toggle('hidden', !showLinks);
+      linksPanel.classList.toggle('flex', showLinks);
+    }
+    if (linksBtn) {
+      linksBtn.setAttribute('aria-expanded', String(isMobile && state.mobileLinksOpen));
+      linksBtn.classList.toggle('pill-active', isMobile && state.mobileLinksOpen);
+    }
+    const searchEl = document.getElementById('globalSearch');
+    if (searchEl) {
+      searchEl.placeholder = window.innerWidth < 640 ? 'Search…' : `Search ${NODES.length} records, authors...`;
+    }
+  }
+
+  function closeMobileMapPopovers() {
+    if (state.mobileControlsOpen || state.mobileLinksOpen) {
+      state.mobileControlsOpen = false;
+      state.mobileLinksOpen = false;
+      syncMobileMapPopovers();
+    }
+  }
+
   function setInspectorOpen(open) {
     state.inspectorOpen = open;
+    if (open && window.innerWidth < 768) {
+      closeMobileMapPopovers();
+    }
     syncInspectorLayout();
     if (state.view === 'map') {
       requestAnimationFrame(() => { resizeCanvas(); drawMap(); });
@@ -688,13 +798,13 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       const m = TYPE_META[t];
       const active = state.activeTypes.has(t);
       return `
-        <button data-type="${t}" class="type-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium transition-all ${active ? 'pill-active' : 'border-[var(--border)] text-[var(--muted-foreground)] opacity-60 hover:opacity-100'}">
+        <button data-type="${t}" class="type-pill shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium transition-all ${active ? 'pill-active' : 'border-[var(--border)] text-[var(--muted-foreground)] opacity-60 hover:opacity-100'}">
           ${shapeIconSvg(t, 11)}
           <span>${m.label}</span>
           <span class="font-mono text-[var(--muted-foreground)]">${counts[t]}</span>
         </button>`;
     }).join('') + `
-      <button id="toggleAllTypes" class="px-2 py-1 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline">
+      <button id="toggleAllTypes" class="shrink-0 whitespace-nowrap px-2 py-1 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline">
         ${state.activeTypes.size === TYPE_ORDER.length ? 'Focus Core (P+C+S)' : 'Show all 6'}
       </button>`;
 
@@ -732,7 +842,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     const narrowed = state.search || state.activeTypes.size < TYPE_ORDER.length || state.spotlight !== 'all';
     const statusEl = document.getElementById('searchStatus');
     statusEl.innerHTML = `
-      <span>Showing <strong class="text-[var(--foreground)]">${vis.length}</strong> / ${NODES.length}${state.search ? ` matching “${esc(state.search)}”` : ''}</span>
+      <span><span class="hidden sm:inline">Showing </span><strong class="text-[var(--foreground)]">${vis.length}</strong><span class="hidden sm:inline"> / </span><span class="sm:hidden">/</span>${NODES.length}${state.search ? `<span class="hidden sm:inline"> matching “${esc(state.search)}”</span>` : ''}</span>
       ${narrowed ? `<button id="btnResetFilters" class="px-1.5 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)]">Reset</button>` : ''}
     `;
     const resetBtn = document.getElementById('btnResetFilters');
@@ -744,6 +854,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
         state.spotlight = 'all';
         document.getElementById('mapSpotlight').value = 'all';
         state.bedFilter = 'All';
+        syncMobileMapPopovers();
         refreshAll();
       });
     }
@@ -758,6 +869,11 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       if (visSet.has(e.u) && visSet.has(e.v)) counts[e.rel] = (counts[e.rel] || 0) + 1;
     });
 
+    const mobLbl = document.getElementById('mobileLinksLabel');
+    if (mobLbl) {
+      mobLbl.textContent = `Links (${state.activeEdgeTypes.size}/${EDGE_ORDER.length})`;
+    }
+
     const swatchHtml = (meta) => {
       if (meta.dash === 'dashed') {
         return `<span class="inline-block w-4 h-0 border-t-2 border-dashed" style="border-color: var(${meta.token});"></span>`;
@@ -771,18 +887,28 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       return `<span class="inline-block w-4 h-0.5 rounded-full" style="background: var(${meta.token});"></span>`;
     };
 
-    leg.innerHTML = `<span class="text-[var(--muted-foreground)] font-medium mr-1">Links (click to filter):</span>` +
+    leg.innerHTML = `
+      <div class="md:hidden w-full flex items-center justify-between gap-2 pb-1 mb-0.5 border-b border-[var(--border)]">
+        <span class="font-semibold text-[var(--foreground)]">Link Types (tap to filter)</span>
+        <button id="btnCloseMobileLinks" type="button" class="text-xs px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]" aria-label="Close link legend">× Close</button>
+      </div>
+      <span class="hidden md:inline text-[var(--muted-foreground)] font-medium mr-1">Links (click to filter):</span>` +
       EDGE_ORDER.map(rel => {
         const meta = EDGE_META[rel];
         const active = state.activeEdgeTypes.has(rel);
         const infTag = meta.inferred ? ' title="Exact URL/DOI/arXiv inferred cross-links (toggle off for editorial-only graph)"' : '';
         return `
-          <button data-edge="${rel}"${infTag} class="edge-toggle-btn inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-xs transition-all ${active ? 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]' : 'border-transparent text-[var(--muted-foreground)] opacity-45 hover:opacity-80'}">
+          <button data-edge="${rel}"${infTag} class="edge-toggle-btn inline-flex items-center gap-1.5 px-2 py-1 md:py-0.5 rounded-full border text-xs transition-all ${active ? 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]' : 'border-transparent text-[var(--muted-foreground)] opacity-45 hover:opacity-80'}">
             ${swatchHtml(meta)}
             <span>${esc(meta.label)}</span>
             <span class="font-mono text-[var(--muted-foreground)]">${counts[rel]}</span>
           </button>`;
       }).join('');
+
+    leg.querySelector('#btnCloseMobileLinks')?.addEventListener('click', () => {
+      state.mobileLinksOpen = false;
+      syncMobileMapPopovers();
+    });
 
     leg.querySelectorAll('.edge-toggle-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1264,13 +1390,17 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       maxY = Math.max(maxY, rc.y + 30);
     });
 
-    const padLeft = 36, padRight = 36, padTop = 76, padBottom = 80;
+    const isMobile = w < 768;
+    const padLeft = isMobile ? 16 : 36;
+    const padRight = isMobile ? 16 : 36;
+    const padTop = isMobile ? 54 : 76;
+    const padBottom = isMobile ? 52 : 80;
     const availW = Math.max(200, w - padLeft - padRight);
     const availH = Math.max(200, h - padTop - padBottom);
     const spanX = Math.max(220, maxX - minX);
     const spanY = Math.max(220, maxY - minY);
 
-    cam.zoom = Math.min(1.35, Math.max(0.20, Math.min(availW / spanX, availH / spanY)));
+    cam.zoom = Math.min(1.35, Math.max(0.15, Math.min(availW / spanX, availH / spanY)));
     cam.x = (minX + maxX) / 2;
     // Slight vertical shift to account for top controls vs bottom edge legend
     cam.y = (minY + maxY) / 2 - ((padTop - padBottom) / 2) / cam.zoom;
@@ -1341,23 +1471,41 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     }
   }
 
-  function drawPillLabel(c, text, sub, sx, sy, pal, accentColor, alpha, align = 'center') {
+  function drawPillLabel(c, text, sub, sx, sy, pal, accentColor, alpha, align = 'center', opts = {}) {
+    const compact = Boolean(opts.compact);
+    const effSub = compact ? '' : sub;
+    const fontSize = compact ? 10 : 12;
     c.save();
     c.globalAlpha = alpha;
-    c.font = '600 12px system-ui, -apple-system, sans-serif';
+    c.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
     const w1 = c.measureText(text).width;
     let w2 = 0;
-    if (sub) {
-      c.font = '400 12px system-ui, -apple-system, sans-serif';
-      w2 = c.measureText(sub).width;
+    if (effSub) {
+      c.font = `400 ${fontSize}px system-ui, -apple-system, sans-serif`;
+      w2 = c.measureText(effSub).width;
     }
-    const padX = 9;
+    const padX = compact ? 6 : 9;
     const boxW = Math.max(w1, w2) + padX * 2;
-    const boxH = sub ? 34 : 22;
-    const bx = align === 'center' ? sx - boxW / 2 : (align === 'left' ? sx : sx - boxW);
-    const by = sy - boxH / 2;
+    const boxH = effSub ? 34 : (compact ? 18 : 22);
+    let bx = align === 'center' ? sx - boxW / 2 : (align === 'left' ? sx : sx - boxW);
+    let by = sy - boxH / 2;
 
-    drawRoundedRect(c, bx, by, boxW, boxH, 7);
+    if (opts.maxW) {
+      bx = Math.max(6, Math.min(opts.maxW - boxW - 6, bx));
+    }
+    if (opts.placedBoxes) {
+      const collides = (x, y) => opts.placedBoxes.some(b =>
+        x < b.x + b.w + 3 && x + boxW + 3 > b.x && y < b.y + b.h + 2 && y + boxH + 2 > b.y
+      );
+      if (collides(bx, by)) {
+        if (!collides(bx, by - boxH - 3)) by = by - boxH - 3;
+        else if (!collides(bx, by + boxH + 3)) by = by + boxH + 3;
+        else { c.restore(); return; }
+      }
+      opts.placedBoxes.push({ x: bx, y: by, w: boxW, h: boxH });
+    }
+
+    drawRoundedRect(c, bx, by, boxW, boxH, compact ? 5 : 7);
     c.fillStyle = pal.card;
     c.fill();
     c.lineWidth = 1;
@@ -1367,13 +1515,13 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const cx = bx + boxW / 2;
-    c.font = '600 12px system-ui, -apple-system, sans-serif';
+    c.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
     c.fillStyle = pal.fg;
-    c.fillText(text, cx, sub ? by + 11 : by + boxH / 2);
-    if (sub) {
-      c.font = '400 12px system-ui, -apple-system, sans-serif';
+    c.fillText(text, cx, effSub ? by + 11 : by + boxH / 2);
+    if (effSub) {
+      c.font = `400 ${fontSize}px system-ui, -apple-system, sans-serif`;
       c.fillStyle = pal.muted;
-      c.fillText(sub, cx, by + 24);
+      c.fillText(effSub, cx, by + 24);
     }
     c.restore();
   }
@@ -1584,20 +1732,44 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
 
     // Pill-backed cluster headers placed cleanly ABOVE each cluster zone (zero node collision!)
     if (state.showLabels) {
+      const compactPills = cam.zoom < 0.44 || w < 520;
+      const placedZonePills = compactPills ? [] : null;
+      const shortLabels = {
+        'Governance and risk': 'Governance',
+        'People and skills': 'People & skills',
+        'Data and tools': 'Data & tools',
+        'Process redesign': 'Process',
+        'Measurement': 'Measurement',
+        'Strategy': 'Strategy',
+        'Claim-Check Orchard': 'Claim Checks',
+        'Assessments Greenhouse': 'Assessments',
+        'Payback Figures Meadow': 'Payback Figures'
+      };
       clusterZones.forEach(z => {
         if (z.isShelf && state.hideUnlinked) return;
         if (z.memberIds && !z.memberIds.some(id => visSet.has(id))) return;
+        if (compactPills && z.id === 'core_hub') return;
         const pTopCenter = worldToScreen((z.minX + z.maxX) / 2, z.minY);
         const col = cssVar(z.colorToken, pal.border);
         const headerAlpha = focusId ? 0.30 : 0.96;
-        drawPillLabel(ctx, z.label, z.sub, pTopCenter.x, pTopCenter.y - 22, pal, col, headerAlpha, 'center');
+        const lbl = compactPills ? (shortLabels[z.label] || z.label) : z.label;
+        const yOff = compactPills ? 12 : 22;
+        drawPillLabel(ctx, lbl, z.sub, pTopCenter.x, pTopCenter.y - yOff, pal, col, headerAlpha, 'center', {
+          compact: compactPills,
+          maxW: compactPills ? w : 0,
+          placedBoxes: placedZonePills
+        });
       });
 
       ringCallouts.forEach(rc => {
         const p = worldToScreen(rc.x, rc.y);
         const col = cssVar(rc.colorToken, pal.border);
         const alpha = focusId ? 0.28 : 0.95;
-        drawPillLabel(ctx, rc.text, rc.sub, p.x, p.y, pal, col, alpha, 'center');
+        drawPillLabel(ctx, rc.text, rc.sub, p.x, p.y, pal, col, alpha, 'center', {
+          compact: compactPills,
+          maxW: compactPills ? w : 0,
+          placedBoxes: placedZonePills
+        });
       });
     }
 
@@ -1612,13 +1784,18 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
         const { n, p, r, priority } = nodesToLabel[i];
         const isPrimary = priority >= 1000;
         const rawLabel = n.company || n.title;
-        const label = rawLabel.length > 34 ? rawLabel.slice(0, 33) + '…' : rawLabel;
+        const maxLen = w < 520 ? 24 : 34;
+        const label = rawLabel.length > maxLen ? rawLabel.slice(0, maxLen - 1) + '…' : rawLabel;
         ctx.font = (isPrimary ? '600 ' : '500 ') + '12px system-ui, -apple-system, sans-serif';
         const tw = ctx.measureText(label).width;
         const boxW = tw + 12;
         const boxH = 20;
-        const bx = p.x + r + 6;
-        const by = p.y - boxH / 2;
+        let bx = p.x + r + 6;
+        if (bx + boxW > w - 6) {
+          bx = p.x - r - 6 - boxW;
+        }
+        bx = Math.max(6, Math.min(w - boxW - 6, bx));
+        const by = Math.max(6, Math.min(h - boxH - 6, p.y - boxH / 2));
 
         // Check overlap with already placed labels (skip check for primary hovered/selected node)
         const overlaps = !isPrimary && placedBoxes.some(b =>
@@ -1645,15 +1822,16 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     }
   }
 
-  function findNodeAt(sx, sy) {
+  function findNodeAt(sx, sy, isTouch = false) {
     const vis = getVisibleNodes();
+    const coarse = isTouch || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     let best = null;
     let bestDist = Infinity;
     for (let i = vis.length - 1; i >= 0; i--) {
       const n = vis[i];
       const p = worldToScreen(n.x, n.y);
       const d = Math.hypot(p.x - sx, p.y - sy);
-      const hitR = Math.max(10, screenRadius(n) + 4);
+      const hitR = coarse ? Math.max(22, screenRadius(n) + 12) : Math.max(10, screenRadius(n) + 4);
       if (d <= hitR && d < bestDist) {
         best = n;
         bestDist = d;
@@ -1666,24 +1844,75 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     document.getElementById('mapTooltip').classList.add('hidden');
   }
 
-  // Pointer events (supports mouse, trackpad, touch + individual node dragging vs canvas panning!)
+  // Multi-touch + Pointer events (mouse drag-node/pan/hover + touch pan/tap/pinch-to-zoom)
+  const activePointers = new Map();
+  let isPinching = false;
+  let pinchLastDist = 0;
+  let pinchLastCenter = null;
+  let tappedNode = null;
+  let lastTouchTs = 0;
+
+  canvas.addEventListener('touchstart', () => {
+    lastTouchTs = Date.now();
+    hideTooltip();
+    if (state.hoveredId) {
+      state.hoveredId = null;
+      drawMap();
+    }
+  }, { passive: true });
+
   canvas.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === 'touch') lastTouchTs = Date.now();
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
-    const hit = findNodeAt(sx, sy);
-
-    dragMoved = false;
-    dragStart = { x: e.clientX, y: e.clientY };
+    activePointers.set(e.pointerId, { x: sx, y: sy, clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType });
     hideTooltip();
 
-    if (hit) {
+    // Dismiss mobile map popovers / shape key when interacting with canvas
+    if (window.innerWidth < 768) {
+      closeMobileMapPopovers();
+      const skp = document.getElementById('shapeKeyPanel');
+      if (skp && !skp.classList.contains('hidden')) skp.classList.add('hidden');
+    }
+
+    if (activePointers.size >= 2) {
+      const pts = [...activePointers.values()];
+      isPinching = true;
+      isPanning = false;
+      draggedNode = null;
+      tappedNode = null;
+      dragMoved = true;
+      pinchLastDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      pinchLastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (state.hoveredId) {
+        state.hoveredId = null;
+        drawMap();
+      }
+      return;
+    }
+
+    const isTouch = e.pointerType === 'touch';
+    const hit = findNodeAt(sx, sy, isTouch);
+    dragMoved = false;
+    dragStart = { x: e.clientX, y: e.clientY };
+
+    if (isTouch) {
+      // Touch: clean single-finger pan + forgiving tap-to-select (no accidental node drags!)
+      tappedNode = hit;
+      draggedNode = null;
+      isPanning = true;
+      camStart = { x: cam.x, y: cam.y };
+    } else if (hit) {
+      tappedNode = null;
       draggedNode = hit;
       isPanning = false;
       canvas.style.cursor = 'grabbing';
     } else {
+      tappedNode = null;
       draggedNode = null;
       isPanning = true;
       camStart = { x: cam.x, y: cam.y };
@@ -1696,6 +1925,29 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
+
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: sx, y: sy, clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType });
+    }
+
+    // Two-finger pinch-to-zoom centered between fingers (with simultaneous two-finger pan)
+    if (isPinching && activePointers.size >= 2) {
+      const pts = [...activePointers.values()];
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (pinchLastDist > 4 && dist > 4 && pinchLastCenter) {
+        const before = screenToWorld(pinchLastCenter.x, pinchLastCenter.y);
+        const factor = dist / pinchLastDist;
+        cam.zoom = Math.max(0.15, Math.min(3.5, cam.zoom * factor));
+        cam.x = before.x - (center.x - rect.width / 2) / cam.zoom;
+        cam.y = before.y - (center.y - rect.height / 2) / cam.zoom;
+      }
+      pinchLastDist = dist;
+      pinchLastCenter = center;
+      hideTooltip();
+      drawMap();
+      return;
+    }
 
     if (draggedNode) {
       const dx = e.clientX - dragStart.x;
@@ -1714,11 +1966,20 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     if (isPanning) {
       const dx = e.clientX - dragStart.x;
       const dy = e.clientY - dragStart.y;
-      if (Math.hypot(dx, dy) > 3) dragMoved = true;
-      cam.x = camStart.x - dx / cam.zoom;
-      cam.y = camStart.y - dy / cam.zoom;
+      const moveThresh = e.pointerType === 'touch' ? 8 : 3;
+      if (Math.hypot(dx, dy) > moveThresh) dragMoved = true;
+      if (e.pointerType !== 'touch' || dragMoved) {
+        cam.x = camStart.x - dx / cam.zoom;
+        cam.y = camStart.y - dy / cam.zoom;
+        hideTooltip();
+        drawMap();
+      }
+      return;
+    }
+
+    // Never show hover tooltips for touch events or synthetic mouse events right after touch
+    if (e.pointerType === 'touch' || (Date.now() - lastTouchTs < 600)) {
       hideTooltip();
-      drawMap();
       return;
     }
 
@@ -1731,7 +1992,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       return;
     }
 
-    const hit = findNodeAt(sx, sy);
+    const hit = findNodeAt(sx, sy, false);
     const tip = document.getElementById('mapTooltip');
     if (hit) {
       canvas.style.cursor = 'pointer';
@@ -1776,17 +2037,43 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     }
   });
 
-  canvas.addEventListener('pointerup', e => {
+  function handlePointerRelease(e, isCancel) {
+    activePointers.delete(e.pointerId);
+    if (e.pointerType === 'touch') lastTouchTs = Date.now();
+
+    if (isPinching) {
+      if (activePointers.size < 2) {
+        isPinching = false;
+        pinchLastDist = 0;
+        pinchLastCenter = null;
+        if (activePointers.size === 1) {
+          const rem = [...activePointers.values()][0];
+          dragStart = { x: rem.clientX, y: rem.clientY };
+          camStart = { x: cam.x, y: cam.y };
+          isPanning = true;
+          dragMoved = true;
+          tappedNode = null;
+        } else {
+          isPanning = false;
+          draggedNode = null;
+          tappedNode = null;
+        }
+      }
+      return;
+    }
+
     if (!isPanning && !draggedNode) return;
-    const wasNode = draggedNode;
+    const wasNode = draggedNode || tappedNode;
     isPanning = false;
     draggedNode = null;
+    tappedNode = null;
     canvas.style.cursor = 'grab';
-    if (!dragMoved && state.view === 'map') {
+
+    if (!isCancel && !dragMoved && state.view === 'map') {
       if (wasNode) {
         selectNode(wasNode.id, true, true);
       } else {
-        // Click empty background deselects cleanly!
+        // Tap/click empty background deselects cleanly!
         if (state.selectedId) {
           state.selectedId = null;
           renderInspector();
@@ -1794,10 +2081,13 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
         }
       }
     }
-  });
+  }
+
+  canvas.addEventListener('pointerup', e => handlePointerRelease(e, false));
+  canvas.addEventListener('pointercancel', e => handlePointerRelease(e, true));
 
   canvas.addEventListener('pointerleave', () => {
-    if (!isPanning && !draggedNode) {
+    if (!isPanning && !draggedNode && !isPinching) {
       hideTooltip();
       if (state.hoveredId) {
         state.hoveredId = null;
@@ -1813,7 +2103,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     const sy = e.clientY - rect.top;
     const before = screenToWorld(sx, sy);
     const factor = e.deltaY < 0 ? 1.14 : 0.88;
-    cam.zoom = Math.max(0.20, Math.min(3.5, cam.zoom * factor));
+    cam.zoom = Math.max(0.15, Math.min(3.5, cam.zoom * factor));
     const after = screenToWorld(sx, sy);
     cam.x += before.x - after.x;
     cam.y += before.y - after.y;
@@ -1937,16 +2227,16 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
 
     return `
       <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
-        <div class="flex items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">Ego-Graph (1–2 hop)</span>
           <span class="font-mono text-[var(--muted-foreground)] shrink-0">${hop1All.length} direct · ${hop2Seen.size} @ 2-hop</span>
         </div>
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 rounded bg-[var(--sidebar)] border border-[var(--card-border)]" role="img" aria-label="1-hop neighborhood mini-map">
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" class="block w-full h-auto max-h-40 rounded bg-[var(--sidebar)] border border-[var(--card-border)]" role="img" aria-label="1-hop neighborhood mini-map">
           ${svgEdges.join('')}
           ${svgNodes.join('')}
           <circle cx="${cx}" cy="${cy}" r="10" fill="var(${centerM.token})" stroke="var(--foreground)" stroke-width="2" />
         </svg>
-        ${hop1All.length > 12 ? `<div class="text-[var(--muted-foreground)]">Showing top 12 of ${hop1All.length} direct links (click any dot to jump).</div>` : ''}
+        ${hop1All.length > 12 ? `<div class="text-[var(--muted-foreground)]">Showing top 12 of ${hop1All.length} direct links (tap any dot to jump).</div>` : ''}
         ${hop2Chips ? `<div class="flex flex-wrap items-center gap-1 text-xs text-[var(--muted-foreground)]"><span class="font-medium">2-hop reach:</span> ${hop2Chips}</div>` : ''}
       </div>`;
   }
@@ -1966,9 +2256,9 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
         <ul class="mt-2 space-y-1.5 pl-1">
           ${valid.map(s => {
             const href = safeUrl(s.url);
-            return `<li class="text-xs leading-snug text-[var(--muted-foreground)]">
+            return `<li class="text-xs leading-snug text-[var(--muted-foreground)] break-words">
               ${href
-                ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline inline-flex items-start gap-1"><span>${esc(s.label || href)}</span>${EXT_ICON}</a>`
+                ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline inline-flex items-start gap-1 break-words max-w-full"><span class="break-words min-w-0">${esc(s.label || href)}</span>${EXT_ICON}</a>`
                 : `<span>${esc(s.label)}</span>`}
             </li>`;
           }).join('')}
@@ -2299,8 +2589,8 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     const primaryUrl = safeUrl(n.src_url);
 
     body.innerHTML = `
-      <div class="space-y-3">
-        <div class="flex items-center justify-between gap-2">
+      <div class="space-y-3 break-words">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
             ${shapeIconSvg(n.t, 13)}
             <span class="font-semibold text-[var(--muted-foreground)] uppercase tracking-wider">${m.short}</span>
@@ -2308,7 +2598,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
           ${n.reviewed ? `<span class="font-mono text-[var(--muted-foreground)]">Reviewed ${esc(n.reviewed)}</span>` : ''}
         </div>
 
-        <h2 class="text-sm font-semibold leading-snug text-[var(--foreground)]">${esc(n.title)}</h2>
+        <h2 class="text-sm font-semibold leading-snug text-[var(--foreground)] break-words">${esc(n.title)}</h2>
 
         <div class="flex flex-wrap gap-1.5">
           ${badges.map(b => `<span class="badge-chip" style="${badgeColorStyle(b)}">${esc(b)}</span>`).join('')}
@@ -2390,6 +2680,10 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       state.hideUnlinked = false;
       document.getElementById('toggleHideUnlinked').checked = false;
     }
+    if (window.innerWidth < 1024 && state.inspectorOpen) {
+      state.inspectorOpen = false;
+      syncInspectorLayout();
+    }
     renderTypePills();
     renderEdgeLegend();
     switchView('map', () => {
@@ -2412,6 +2706,11 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     }
     state.spotlight = spotVal;
     document.getElementById('mapSpotlight').value = spotVal;
+    if (window.innerWidth < 1024 && state.inspectorOpen) {
+      state.inspectorOpen = false;
+      syncInspectorLayout();
+    }
+    syncMobileMapPopovers();
     renderTypePills();
     renderInspector();
     switchView('map', () => {
@@ -2427,6 +2726,10 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     if (tab !== 'all') state.activeTypes.add(tab);
     if (tab === 'figure' && mode) state.figMode = mode;
     if (tab === 'assessment' && mode) state.assMode = mode;
+    if (window.innerWidth < 1024 && state.inspectorOpen) {
+      state.inspectorOpen = false;
+      syncInspectorLayout();
+    }
     renderTypePills();
     switchView('beds');
   }
@@ -2491,16 +2794,16 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       const nNum = figs.filter(f => f.is_numeric).length;
       const nQual = figs.length - nNum;
       extraControls = `
-        <div class="flex items-center bg-[var(--background)] border border-[var(--border)] rounded p-0.5">
-          <button data-figmode="explorer" class="fig-mode-btn px-2 py-0.5 rounded font-medium ${state.figMode === 'explorer' ? 'tab-active' : 'text-[var(--muted-foreground)]'}">Range Explorer</button>
-          <button data-figmode="cards" class="fig-mode-btn px-2 py-0.5 rounded font-medium ${state.figMode === 'cards' ? 'tab-active' : 'text-[var(--muted-foreground)]'}">Cards</button>
+        <div class="shrink-0 flex items-center bg-[var(--background)] border border-[var(--border)] rounded p-0.5">
+          <button data-figmode="explorer" class="fig-mode-btn px-2 py-0.5 rounded font-medium whitespace-nowrap ${state.figMode === 'explorer' ? 'tab-active' : 'text-[var(--muted-foreground)]'}">Range Explorer</button>
+          <button data-figmode="cards" class="fig-mode-btn px-2 py-0.5 rounded font-medium whitespace-nowrap ${state.figMode === 'cards' ? 'tab-active' : 'text-[var(--muted-foreground)]'}">Cards</button>
         </div>
-        <select id="figNumSel" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+        <select id="figNumSel" class="shrink-0 max-w-full min-w-0 bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-base sm:text-xs">
           <option value="All" ${state.figNumFilter === 'All' ? 'selected' : ''}>All types (${figs.length})</option>
           <option value="numeric" ${state.figNumFilter === 'numeric' ? 'selected' : ''}>Numeric (${nNum})</option>
           <option value="qualitative" ${state.figNumFilter === 'qualitative' ? 'selected' : ''}>Qualitative (${nQual})</option>
         </select>
-        <select id="figDesignSel" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+        <select id="figDesignSel" class="shrink-0 max-w-full min-w-0 bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-base sm:text-xs">
           <option value="All" ${state.figDesignFilter === 'All' ? 'selected' : ''}>All designs</option>
           ${designs.map(d => `<option value="${esc(d)}" ${state.figDesignFilter === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
         </select>`;
@@ -2510,31 +2813,31 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       const qgroups = [...new Set(asses.map(a => a.qgroup).filter(Boolean))].sort();
       const costs = [...new Set(asses.map(a => a.cost).filter(Boolean))].sort();
       extraControls = `
-        <div class="flex items-center bg-[var(--background)] border border-[var(--border)] rounded p-0.5">
-          <button data-assmode="matrix" class="ass-mode-btn px-2 py-0.5 rounded font-medium ${state.assMode === 'matrix' ? 'tab-active' : 'text-[var(--muted-foreground)]'}">Instrument Matrix</button>
-          <button data-assmode="cards" class="ass-mode-btn px-2 py-0.5 rounded font-medium ${state.assMode === 'cards' ? 'tab-active' : 'text-[var(--muted-foreground)]'}">Cards</button>
+        <div class="shrink-0 flex items-center bg-[var(--background)] border border-[var(--border)] rounded p-0.5">
+          <button data-assmode="matrix" class="ass-mode-btn px-2 py-0.5 rounded font-medium whitespace-nowrap ${state.assMode === 'matrix' ? 'tab-active' : 'text-[var(--muted-foreground)]'}">Instrument Matrix</button>
+          <button data-assmode="cards" class="ass-mode-btn px-2 py-0.5 rounded font-medium whitespace-nowrap ${state.assMode === 'cards' ? 'tab-active' : 'text-[var(--muted-foreground)]'}">Cards</button>
         </div>
-        <select id="assLevelSel" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+        <select id="assLevelSel" class="shrink-0 max-w-full min-w-0 bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-base sm:text-xs">
           <option value="All" ${state.assLevelFilter === 'All' ? 'selected' : ''}>All levels</option>
           ${levels.map(l => `<option value="${esc(l)}" ${state.assLevelFilter === l ? 'selected' : ''}>Level: ${esc(l)}</option>`).join('')}
         </select>
-        <select id="assQGroupSel" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+        <select id="assQGroupSel" class="shrink-0 max-w-full min-w-0 bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-base sm:text-xs">
           <option value="All" ${state.assQGroupFilter === 'All' ? 'selected' : ''}>All questions</option>
           ${qgroups.map(q => `<option value="${esc(q)}" ${state.assQGroupFilter === q ? 'selected' : ''}>${esc(q)}</option>`).join('')}
         </select>
-        <select id="assCostSel" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+        <select id="assCostSel" class="shrink-0 max-w-full min-w-0 bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-base sm:text-xs">
           <option value="All" ${state.assCostFilter === 'All' ? 'selected' : ''}>All costs</option>
           ${costs.map(c => `<option value="${esc(c)}" ${state.assCostFilter === c ? 'selected' : ''}>Cost: ${esc(c)}</option>`).join('')}
         </select>`;
     }
 
     toolbar.innerHTML = `
-      <div class="flex flex-wrap items-center gap-1">
+      <div class="flex flex-nowrap md:flex-wrap items-center gap-1 overflow-x-auto md:overflow-visible no-scrollbar w-full md:w-auto min-w-0">
         ${tabs.map(([k, lbl]) => `
-          <button data-bedtab="${k}" class="bed-tab px-2.5 py-1 rounded font-medium transition-colors ${state.bedTab === k ? 'tab-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${lbl}</button>
+          <button data-bedtab="${k}" class="bed-tab shrink-0 whitespace-nowrap px-2.5 py-1 rounded font-medium transition-colors ${state.bedTab === k ? 'tab-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${lbl}</button>
         `).join('')}
       </div>
-      <div class="flex items-center gap-2 ml-auto flex-wrap">
+      <div class="flex flex-nowrap md:flex-wrap items-center gap-1.5 md:gap-2 overflow-x-auto md:overflow-visible no-scrollbar w-full md:w-auto md:ml-auto min-w-0">
         ${extraControls}
         ${subOpts.length ? (() => {
           const allLabels = {
@@ -2547,11 +2850,11 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
           };
           const allLbl = allLabels[state.bedTab] || 'All';
           return `
-          <select id="bedSubFilter" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+          <select id="bedSubFilter" class="shrink-0 max-w-full min-w-0 bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-base sm:text-xs">
             ${subOpts.map(([val, cnt]) => `<option value="${esc(val)}" ${state.bedFilter === val ? 'selected' : ''}>${val === 'All' ? `${allLbl} (${cnt})` : `${esc(val)} (${cnt})`}</option>`).join('')}
           </select>`;
         })() : ''}
-        <select id="bedSort" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-xs">
+        <select id="bedSort" class="shrink-0 max-w-full min-w-0 bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1 text-base sm:text-xs">
           <option value="links" ${state.bedSort === 'links' ? 'selected' : ''}>Sort: Most connected</option>
           <option value="alpha" ${state.bedSort === 'alpha' ? 'selected' : ''}>Sort: A–Z</option>
           <option value="type" ${state.bedSort === 'type' ? 'selected' : ''}>Sort: Category</option>
@@ -2651,21 +2954,21 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
           : (n.sum || n.claim || '');
         const selCls = n.id === state.selectedId ? 'border-[var(--primary)] ring-1 ring-[var(--primary)]' : 'border-[var(--border)]';
         return `
-          <article data-card="${esc(n.id)}" class="garden-card cursor-pointer bg-[var(--card)] border ${selCls} rounded-lg p-3 hover:border-[var(--primary)] transition-colors flex flex-col justify-between gap-2">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="flex items-center gap-1.5 text-[var(--muted-foreground)] font-medium">
+          <article data-card="${esc(n.id)}" class="garden-card cursor-pointer bg-[var(--card)] border ${selCls} rounded-lg p-3 hover:border-[var(--primary)] transition-colors flex flex-col justify-between gap-2 min-w-0">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                <span class="flex items-center gap-1.5 text-[var(--muted-foreground)] font-medium min-w-0">
                   ${shapeIconSvg(n.t, 11)}
-                  ${m.short}${n.theme ? ' · ' + esc(n.theme) : ''}
+                  <span class="truncate">${m.short}${n.theme ? ' · ' + esc(n.theme) : ''}</span>
                 </span>
                 ${tag ? `<span class="badge-chip" style="${badgeColorStyle(tag)}">${esc(tag)}</span>` : ''}
               </div>
-              <h3 class="text-xs font-semibold text-[var(--foreground)] leading-snug">${esc(n.title)}</h3>
-              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed line-clamp-3">${esc(snippet)}</p>
+              <h3 class="text-xs font-semibold text-[var(--foreground)] leading-snug break-words">${esc(n.title)}</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed line-clamp-3 break-words">${esc(snippet)}</p>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
               <span>${n.deg} link${n.deg === 1 ? '' : 's'}</span>
-              <span>${esc(n.stage || n.country || n.year || n.atype || n.design || '')}</span>
+              <span class="truncate">${esc(n.stage || n.country || n.year || n.atype || n.design || '')}</span>
             </div>
           </article>`;
       }).join('')}
@@ -2728,8 +3031,8 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
                   : '';
 
                 barHtml = `
-                  <div class="mt-1.5 flex items-center gap-2">
-                    <div class="relative flex-1 h-5 rounded bg-[var(--background)] border border-[var(--card-border)]">
+                  <div class="mt-1.5 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                    <div class="relative w-full sm:flex-1 h-5 rounded bg-[var(--background)] border border-[var(--card-border)] overflow-hidden">
                       ${scaleMin < 0 ? `<div class="absolute top-0 bottom-0 w-px bg-[var(--border)]" style="left:${zeroX.toFixed(1)}%;"></div>` : ''}
                       ${rangeSeg}
                       ${dotSeg}
@@ -2740,26 +3043,27 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
 
               return `
                 <div data-card="${esc(f.id)}" class="garden-card cursor-pointer p-3 hover:bg-[var(--sidebar)] transition-colors ${selCls}">
-                  <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3">
                     <div class="min-w-0 flex-1 space-y-1">
                       <div class="flex flex-wrap items-center gap-1.5">
                         <span class="font-mono font-bold text-sm text-[var(--foreground)]">
                           ${f.is_numeric ? esc(f.val) : 'Qualitative'}
                         </span>
                         ${hasPoint && hasRange ? `<span class="badge-chip font-mono" style="border-color: var(--chart-4); color: var(--chart-4);">range ${esc(f.low)}–${esc(f.high)}</span>` : ''}
-                        ${f.unit ? `<span class="text-xs text-[var(--muted-foreground)]">${esc(f.unit)}</span>` : ''}
+                        ${f.unit ? `<span class="text-xs text-[var(--muted-foreground)] break-words">${esc(f.unit)}</span>` : ''}
                         ${f.design ? `<span class="badge-chip text-[var(--muted-foreground)]">${esc(f.design)}</span>` : ''}
                         ${f.deg > 0 ? `<span class="badge-chip text-[var(--primary)]" style="border-color: var(--primary);">${f.deg} link${f.deg === 1 ? '' : 's'}</span>` : ''}
                       </div>
-                      <div class="font-medium text-[var(--foreground)] leading-snug">${esc(f.title)}</div>
+                      <div class="font-medium text-[var(--foreground)] leading-snug break-words">${esc(f.title)}</div>
                       ${barHtml}
-                      ${f.quote ? `<div class="text-xs italic text-[var(--muted-foreground)] pt-1">“${esc(f.quote)}”</div>` : ''}
-                      ${f.caveat ? `<div class="text-xs text-[var(--muted-foreground)]"><strong style="color: var(--warning);">Caveat:</strong> ${esc(f.caveat)}</div>` : ''}
+                      ${f.quote ? `<div class="text-xs italic text-[var(--muted-foreground)] pt-1 break-words">“${esc(f.quote)}”</div>` : ''}
+                      ${f.caveat ? `<div class="text-xs text-[var(--muted-foreground)] break-words"><strong style="color: var(--warning);">Caveat:</strong> ${esc(f.caveat)}</div>` : ''}
                     </div>
-                    <div class="shrink-0 flex flex-col items-end gap-1.5">
-                      ${primaryHref ? `<a href="${esc(primaryHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)] text-xs">Source ${EXT_ICON}</a>` : ''}
-                      ${f.pop ? `<span class="text-xs text-[var(--muted-foreground)] max-w-[180px] text-right truncate" title="${esc(f.pop)}">${esc(f.pop)}</span>` : ''}
-                    </div>
+                    ${(primaryHref || f.pop) ? `
+                    <div class="shrink-0 flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1.5 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-[var(--card-border)]">
+                      ${primaryHref ? `<a href="${esc(primaryHref)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)] text-xs shrink-0">Source ${EXT_ICON}</a>` : ''}
+                      ${f.pop ? `<span class="text-xs text-[var(--muted-foreground)] sm:max-w-[180px] sm:text-right truncate" title="${esc(f.pop)}">${esc(f.pop)}</span>` : ''}
+                    </div>` : ''}
                   </div>
                 </div>`;
             }).join('')}
@@ -2787,16 +3091,68 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
 
   // ===== SCHOLARLY FEATURE: PSYCHOMETRIC ASSESSMENT SELECTOR MATRIX =====
   function renderAssessmentMatrix(container, items) {
+    const mobileCardsHtml = items.map(a => {
+      const selCls = a.id === state.selectedId ? 'border-[var(--primary)] ring-1 ring-[var(--primary)]' : 'border-[var(--border)]';
+      const topSrc = (a.sources || []).find(s => safeUrl(s.url));
+      return `
+        <article data-card="${esc(a.id)}" class="garden-card cursor-pointer bg-[var(--card)] border ${selCls} rounded-lg p-3 hover:border-[var(--primary)] transition-colors space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-xs text-[var(--foreground)] leading-snug break-words">${esc(a.title)}</div>
+              ${a.by ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5 break-words">${esc(a.by)}</div>` : ''}
+            </div>
+            <span class="badge-chip shrink-0" style="${badgeColorStyle(a.ev)}">${esc(a.ev)}</span>
+          </div>
+          ${(a.qgroup || a.question) ? `
+            <div class="p-2 rounded bg-[var(--background)] border border-[var(--card-border)] space-y-0.5">
+              ${a.qgroup ? `<div class="font-medium text-[var(--foreground)]">${esc(a.qgroup)}</div>` : ''}
+              ${a.question ? `<div class="text-[var(--muted-foreground)] leading-snug">${esc(a.question)}</div>` : ''}
+            </div>` : ''}
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="text-[var(--muted-foreground)]">Level</div>
+              <div class="flex flex-wrap gap-1 mt-0.5">${(a.levels || []).map(l => `<span class="badge-chip">${esc(l)}</span>`).join('') || '—'}</div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[var(--muted-foreground)]">Length</div>
+              <div class="text-[var(--foreground)] mt-0.5 break-words">${esc(a.takes || a.len || '—')}</div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[var(--muted-foreground)]">Cost &amp; Access</div>
+              <div class="text-[var(--foreground)] mt-0.5 break-words">${esc(a.cost || '—')}${a.use ? ` · <span class="text-[var(--muted-foreground)]">${esc(a.use)}</span>` : ''}</div>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[var(--muted-foreground)]">Languages &amp; Licence</div>
+              <div class="text-[var(--foreground)] mt-0.5 break-words">${esc(a.languages || '—')}${a.licence ? ` · <span class="text-[var(--muted-foreground)]">${esc(a.licence)}</span>` : ''}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+            <div class="flex flex-wrap gap-1 min-w-0">
+              ${a.theme_hint ? `<span class="badge-chip text-[var(--muted-foreground)]">${esc(a.theme_hint)}</span>` : ''}
+              ${a.deg > 0 ? `<span class="badge-chip text-[var(--link)]" style="border-color: var(--link);">${a.deg} study</span>` : ''}
+            </div>
+            ${topSrc ? `<a href="${esc(safeUrl(topSrc.url))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)] text-xs shrink-0">Source ${EXT_ICON}</a>` : ''}
+          </div>
+        </article>`;
+    }).join('');
+
     container.innerHTML = `
       <div class="max-w-7xl mx-auto space-y-3">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5">
-          <h2 class="text-sm font-semibold text-[var(--foreground)]">Psychometric Assessment Selector Matrix (${items.length})</h2>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Psychometric Assessment Selector Matrix (${items.length})</h2>
+            <span class="hidden sm:inline lg:hidden text-xs font-mono text-[var(--muted-foreground)]">Scroll table horizontally →</span>
+          </div>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-            Compare validated surveys, knowledge tests, checklists, and task-exposure maps by level of analysis, psychometric testing, access, length, languages, and licence. Click any row to inspect details &amp; DOI links.
+            Compare validated surveys, knowledge tests, checklists, and task-exposure maps by level of analysis, psychometric testing, access, length, languages, and licence. Tap any instrument to inspect details &amp; DOI links.
           </p>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-x-auto thin-scroll">
+        <!-- Mobile stacked cards (<640px) -->
+        <div class="sm:hidden space-y-2.5">${mobileCardsHtml}</div>
+
+        <!-- Tablet & Desktop 8-column table (>=640px) -->
+        <div class="hidden sm:block bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-x-auto thin-scroll">
           <table class="w-full table-auto text-left border-collapse text-xs">
             <thead>
               <tr class="bg-[var(--sidebar)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
@@ -2824,7 +3180,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
                         ${a.deg > 0 ? `<span class="badge-chip text-[var(--link)]" style="border-color: var(--link);">${a.deg} study</span>` : ''}
                       </div>
                     </td>
-                    <td class="py-2 px-2 max-w-[100px]">
+                    <td class="py-2 px-2 min-w-[115px]">
                       <div class="flex flex-wrap gap-1">
                         ${(a.levels || []).map(l => `<span class="badge-chip">${esc(l)}</span>`).join('')}
                       </div>
@@ -2887,10 +3243,10 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     function barRow(label, count, total, colorVar, actionType, actionVal) {
       const pct = total > 0 ? Math.round((count / total) * 100) : 0;
       return `
-        <button data-mact="${esc(actionType)}" data-mval="${esc(actionVal)}" class="matrix-bar-btn w-full text-left space-y-1 p-1 -mx-1 rounded hover:bg-[var(--sidebar)] transition-colors">
-          <div class="flex justify-between text-xs">
-            <span class="text-[var(--foreground)]">${esc(label)}</span>
-            <span class="font-mono text-[var(--muted-foreground)]">${count} (${pct}%)</span>
+        <button data-mact="${esc(actionType)}" data-mval="${esc(actionVal)}" class="matrix-bar-btn w-full text-left space-y-1 p-1.5 sm:p-1 rounded hover:bg-[var(--sidebar)] transition-colors">
+          <div class="flex justify-between gap-2 text-xs">
+            <span class="text-[var(--foreground)] min-w-0 break-words">${esc(label)}</span>
+            <span class="font-mono text-[var(--muted-foreground)] shrink-0">${count} (${pct}%)</span>
           </div>
           <div class="h-2 rounded-full bg-[var(--background)] overflow-hidden border border-[var(--card-border)]">
             <div class="h-full rounded-full" style="width: ${pct}%; background: var(${colorVar});"></div>
@@ -2918,9 +3274,9 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       const evColors = { 'Strong': '--success', 'Moderate': '--chart-1', 'Emerging': '--warning', 'Common practice': '--muted-foreground' };
 
       return `
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
+            <div class="min-w-0">
               <h3 class="text-sm font-semibold text-[var(--foreground)]">${esc(th)}</h3>
               <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center gap-1.5 mt-0.5">
                 <span>${tPracs.length} practices · ${tCaseIds.size} linked cases · ${tStudyIds.size} linked studies</span>
@@ -2948,19 +3304,19 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
               const missN = edges.filter(e => e.rel === 'missing').length;
               const caseN = edges.filter(e => e.rel === 'applied' || e.rel === 'missing' || e.rel === 'later').length;
               return `
-                <button data-jump="${esc(p.id)}" class="jump-btn text-left p-2.5 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors space-y-1.5">
-                  <div class="flex items-center justify-between gap-2 text-xs">
+                <button data-jump="${esc(p.id)}" class="jump-btn text-left p-2.5 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors space-y-1.5 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
                     <span class="text-[var(--muted-foreground)]">${esc(p.stage)} · ${esc(p.prio)}</span>
                     <span class="badge-chip" style="${badgeColorStyle(p.ev)}">${esc(p.ev)}</span>
                   </div>
-                  <div class="text-xs font-medium text-[var(--foreground)] leading-snug">${esc(p.title)}</div>
+                  <div class="text-xs font-medium text-[var(--foreground)] leading-snug break-words">${esc(p.title)}</div>
                   <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs text-[var(--muted-foreground)]">
                     <span class="font-mono">
                       <span style="color: var(--success);">${supN}↑</span>
                       ${limN ? ` <span style="color: var(--warning);">${limN}↓</span>` : ''}
                       · ${caseN} case${caseN === 1 ? '' : 's'}${missN ? ` (<span style="color: var(--error);">${missN} missing</span>)` : ''}
                     </span>
-                    <div class="flex gap-1">${(p.flags || []).map(fl => `<span class="badge-chip" style="${badgeColorStyle(fl)}">${esc(fl)}</span>`).join('')}</div>
+                    <div class="flex flex-wrap gap-1">${(p.flags || []).map(fl => `<span class="badge-chip" style="${badgeColorStyle(fl)}">${esc(fl)}</span>`).join('')}</div>
                   </div>
                 </button>`;
             }).join('')}
@@ -2969,9 +3325,9 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     }).join('');
 
     const filterNote = (state.search || state.activeTypes.size < TYPE_ORDER.length)
-      ? `<div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+      ? `<div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
           <span>Matrix filtered by active search &amp; category toggles (${vis.length} / ${NODES.length} records).</span>
-          <button id="btnMatrixReset" class="text-[var(--link)] underline font-medium">Show all</button>
+          <button id="btnMatrixReset" class="text-[var(--link)] underline font-medium shrink-0">Show all</button>
         </div>` : '';
 
     root.innerHTML = `
@@ -3080,31 +3436,31 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
 
     root.innerHTML = `
       <div class="max-w-6xl mx-auto space-y-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-semibold text-[var(--foreground)]">Guided Garden Walks</h2>
             <p class="text-xs text-[var(--muted-foreground)] mt-1">
-              Curated thematic trails through the ${NODES.length} records. Click any item to inspect its full evidence dossier, or spotlight the whole trail directly on the Constellation Map.
+              Curated thematic trails through the ${NODES.length} records. Tap any item to inspect its full evidence dossier, or spotlight the whole trail directly on the Constellation Map.
             </p>
           </div>
           ${(state.search || state.activeTypes.size < TYPE_ORDER.length) ? `<button id="btnWalksReset" class="px-2.5 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)] text-[var(--link)] text-xs">Reset filters</button>` : ''}
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
           ${walks.map(w => `
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3 flex flex-col">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <h3 class="text-sm font-semibold text-[var(--foreground)]">${esc(w.title)} <span class="font-mono text-xs text-[var(--muted-foreground)]">(${w.items.length})</span></h3>
-                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(w.desc)}</p>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4 space-y-3 flex flex-col min-w-0">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-sm font-semibold text-[var(--foreground)] break-words">${esc(w.title)} <span class="font-mono text-xs text-[var(--muted-foreground)]">(${w.items.length})</span></h3>
+                  <p class="text-xs text-[var(--muted-foreground)] mt-0.5 break-words">${esc(w.desc)}</p>
                 </div>
-                <button data-spot="${esc(w.badge)}" class="spot-map-btn shrink-0 px-2.5 py-1 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-xs text-[var(--link)] font-medium">Spotlight on Map</button>
+                <button data-spot="${esc(w.badge)}" class="spot-map-btn self-start sm:self-auto shrink-0 px-2.5 py-1.5 sm:py-1 rounded-md border border-[var(--border)] hover:border-[var(--primary)] text-xs text-[var(--link)] font-medium">Spotlight on Map</button>
               </div>
               <div class="space-y-1.5 flex-1">
                 ${w.items.length ? w.items.map(it => `
-                  <button data-jump="${esc(it.id)}" class="jump-btn w-full text-left p-2 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors flex items-start justify-between gap-2 text-xs">
+                  <button data-jump="${esc(it.id)}" class="jump-btn w-full text-left p-2.5 sm:p-2 rounded-md bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors flex items-start justify-between gap-2 text-xs">
                     <div class="min-w-0">
-                      <div class="font-medium text-[var(--foreground)] leading-snug">${esc(it.title)}</div>
-                      <div class="text-[var(--muted-foreground)]">${esc(it.ev || it.verdict || it.outcome || it.design || '')}${it.year ? ' · ' + it.year : ''}${it.lineage_n ? ` · ${it.lineage_n} lineage steps` : ''}</div>
+                      <div class="font-medium text-[var(--foreground)] leading-snug break-words">${esc(it.title)}</div>
+                      <div class="text-[var(--muted-foreground)] break-words">${esc(it.ev || it.verdict || it.outcome || it.design || '')}${it.year ? ' · ' + it.year : ''}${it.lineage_n ? ` · ${it.lineage_n} lineage steps` : ''}</div>
                     </div>
                     <span class="font-mono text-[var(--muted-foreground)] shrink-0">${it.deg}</span>
                   </button>
@@ -3137,6 +3493,9 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       const act = btn.dataset.view === viewName;
       btn.classList.toggle('tab-active', act);
       btn.classList.toggle('text-[var(--muted-foreground)]', !act);
+      if (act && btn.scrollIntoView) {
+        try { btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {}
+      }
     });
     if (viewName === 'map') {
       requestAnimationFrame(() => {
@@ -3178,6 +3537,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       });
       computeLayout(state.layout, true);
       renderEdgeLegend();
+      syncMobileMapPopovers();
     });
   });
 
@@ -3202,11 +3562,13 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       if (added) renderTypePills();
     }
     renderEdgeLegend();
+    syncMobileMapPopovers();
     drawMap();
   });
 
   document.getElementById('toggleLabels').addEventListener('change', e => {
     state.showLabels = e.target.checked;
+    syncMobileMapPopovers();
     drawMap();
   });
 
@@ -3214,19 +3576,52 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     state.hideUnlinked = e.target.checked;
     fitCamera();
     renderEdgeLegend();
+    syncMobileMapPopovers();
     drawMap();
   });
 
-  document.getElementById('btnZoomIn').addEventListener('click', () => { cam.zoom = Math.min(3.5, cam.zoom * 1.22); drawMap(); });
-  document.getElementById('btnZoomOut').addEventListener('click', () => { cam.zoom = Math.max(0.20, cam.zoom * 0.82); drawMap(); });
-  document.getElementById('btnResetView').addEventListener('click', () => { fitCamera(); drawMap(); });
+  document.querySelectorAll('.btn-zoom-in').forEach(btn => {
+    btn.addEventListener('click', () => { cam.zoom = Math.min(3.5, cam.zoom * 1.22); drawMap(); });
+  });
+  document.querySelectorAll('.btn-zoom-out').forEach(btn => {
+    btn.addEventListener('click', () => { cam.zoom = Math.max(0.15, cam.zoom * 0.82); drawMap(); });
+  });
+  document.querySelectorAll('.btn-zoom-fit').forEach(btn => {
+    btn.addEventListener('click', () => { fitCamera(); drawMap(); });
+  });
 
   const shapeKeyPanel = document.getElementById('shapeKeyPanel');
   document.getElementById('btnShapeKey').addEventListener('click', () => {
+    const opening = shapeKeyPanel.classList.contains('hidden');
+    if (opening && window.innerWidth < 768) {
+      closeMobileMapPopovers();
+    }
     shapeKeyPanel.classList.toggle('hidden');
   });
   document.getElementById('btnCloseShapeKey').addEventListener('click', () => {
     shapeKeyPanel.classList.add('hidden');
+  });
+
+  // Mobile map control & edge legend toggles
+  document.getElementById('btnMobileControls')?.addEventListener('click', () => {
+    state.mobileControlsOpen = !state.mobileControlsOpen;
+    if (state.mobileControlsOpen) {
+      state.mobileLinksOpen = false;
+      shapeKeyPanel.classList.add('hidden');
+    }
+    syncMobileMapPopovers();
+  });
+  document.getElementById('btnCloseMobileControls')?.addEventListener('click', () => {
+    state.mobileControlsOpen = false;
+    syncMobileMapPopovers();
+  });
+  document.getElementById('btnMobileLinks')?.addEventListener('click', () => {
+    state.mobileLinksOpen = !state.mobileLinksOpen;
+    if (state.mobileLinksOpen) {
+      state.mobileControlsOpen = false;
+      shapeKeyPanel.classList.add('hidden');
+    }
+    syncMobileMapPopovers();
   });
 
   document.getElementById('btnToggleInspector').addEventListener('click', () => setInspectorOpen(!state.inspectorOpen));
@@ -3270,6 +3665,10 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
         shapeKeyPanel.classList.add('hidden');
         return;
       }
+      if (state.mobileControlsOpen || state.mobileLinksOpen) {
+        closeMobileMapPopovers();
+        return;
+      }
       if (state.selectedId) {
         state.selectedId = null;
         renderInspector();
@@ -3302,13 +3701,21 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
   });
 
   let lastWasNarrow = window.innerWidth < 1024;
+  let lastWasMobile = window.innerWidth < 768;
   window.addEventListener('resize', () => {
     const isNarrowNow = window.innerWidth < 1024;
+    const isMobileNow = window.innerWidth < 768;
     if (!lastWasNarrow && isNarrowNow && state.inspectorOpen) {
       state.inspectorOpen = false;
     }
+    if (!lastWasMobile && isMobileNow) {
+      state.mobileControlsOpen = false;
+      state.mobileLinksOpen = false;
+    }
     lastWasNarrow = isNarrowNow;
+    lastWasMobile = isMobileNow;
     syncInspectorLayout();
+    syncMobileMapPopovers();
     if (state.view === 'map') resizeCanvas();
   });
   window.addEventListener('themechange', () => {
@@ -3363,6 +3770,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
   // Initialize
   initDynamicChrome();
   syncInspectorLayout();
+  syncMobileMapPopovers();
   renderTypePills();
   renderInspector();
   resizeCanvas();

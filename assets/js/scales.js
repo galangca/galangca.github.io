@@ -72,9 +72,11 @@
       return el('tr', {}, [el('td', { text: sub.name }), el('td', { 'class': 'n', text: sub.items == null ? '–' : String(sub.items) }), el('td', { text: sub.description })]);
     });
     if (subRows.length) {
-      details.appendChild(el('table', { 'class': 'subscales' }, [
-        el('thead', {}, [el('tr', {}, [el('th', { text: 'subscale' }), el('th', { 'class': 'n', text: 'items' }), el('th', { text: 'what it captures' })])]),
-        el('tbody', {}, subRows)
+      details.appendChild(el('div', { 'class': 'table-wrap' }, [
+        el('table', { 'class': 'subscales' }, [
+          el('thead', {}, [el('tr', {}, [el('th', { text: 'subscale' }), el('th', { 'class': 'n', text: 'items' }), el('th', { text: 'what it captures' })])]),
+          el('tbody', {}, subRows)
+        ])
       ]));
     }
     var p = s.psychometrics || {};
@@ -181,9 +183,9 @@
         yearTip.hidden = false;
         var box = yearBars.getBoundingClientRect(), r = col.getBoundingClientRect();
         var left = r.left - box.left + r.width / 2 - yearTip.offsetWidth / 2;
-        yearTip.style.left = Math.max(0, Math.min(left, yearBars.parentNode.clientWidth - yearTip.offsetWidth)) + 'px';
+        yearTip.style.left = Math.max(0, Math.min(left, Math.max(0, yearBars.parentNode.clientWidth - yearTip.offsetWidth))) + 'px';
       }
-      col.addEventListener('pointerenter', tip);
+      col.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') tip(); });
       col.addEventListener('focus', tip);
       col.addEventListener('pointerleave', function () { yearTip.hidden = true; });
       col.addEventListener('blur', function () { yearTip.hidden = true; });

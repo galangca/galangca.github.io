@@ -38,12 +38,13 @@
         --series-1: #8fcf8a; color-scheme: dark;
       }
     }
+    *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: var(--color-bg); color: var(--color-fg); font: 15px/1.5 var(--font-anthropic-sans); }
     .lx-page { padding-block: 2rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-    .lx-back { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 auto 1rem; max-width: 78rem; }
+    .lx-back { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 auto 1rem; max-width: 78rem; overflow-wrap: anywhere; }
     .lx-back a { color: inherit; }
-    .lx-foot { max-width: 78rem; margin: 3rem auto 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+    .lx-foot { max-width: 78rem; margin: 3rem auto 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); overflow-wrap: anywhere; }
     .dash-skeleton { color: transparent !important; background: var(--color-border-line); border-radius: 4px; }
   </style>
 </head>
@@ -86,7 +87,7 @@
 .lx-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
 .lx-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
 .lx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--cds-gap-md); }
-.lx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.lx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; overflow-wrap: anywhere; }
 .lx-card h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); line-height: 1.4; }
 .lx-card p { margin: 0; line-height: 1.5; font-size: var(--cds-font-size-body); }
 .lx-card .lx-k { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); text-transform: uppercase; letter-spacing: .04em; }
@@ -139,6 +140,26 @@
 .lx-fail::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
 [data-dash-source-state=empty] { color: transparent; }
 [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+@media (max-width: 768px) {
+  .lx-filters input, .lx-filters select { font-size: 16px; min-height: 44px; padding: .45rem .65rem; }
+  .lx-tabs button { min-height: 40px; padding: .4rem .8rem; }
+  .lx-table th button { min-height: 44px; display: flex; align-items: center; }
+  .lx-table td { padding: .65rem .5rem; }
+}
+@media (max-width: 600px) {
+  .lx-page { padding-block: 1.25rem 3rem; }
+  .lx { gap: 1.75rem; }
+  .lx-title { font-size: 1.65rem; }
+  .lx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+  .lx-tile { padding: .85rem .95rem; }
+  .lx-tile .lx-num { font-size: 1.6rem; }
+  .lx-card { padding: 1rem; }
+  .lx-filters input { flex: 1 1 100%; width: 100%; }
+  .lx-filters select { flex: 1 1 calc(50% - .35rem); max-width: 100%; }
+  .lx-count { width: 100%; }
+  .lx-back a { display: inline-block; padding: .35rem 0; }
+  .lx-tip { max-width: calc(100% - 8px); white-space: normal; }
+}
 </style>
 
 <div class="lx">
@@ -363,7 +384,7 @@ dash.calc('by_theme', {
             tip.append('div').attr('class', 'lx-tip-h').text(r.theme);
             tip.append('div').text(`Overlap ${o}: ${v} of ${r.total}`);
             const tw = tip.node().offsetWidth;
-            tip.style('left', Math.min(mx + 12, box.clientWidth - tw - 4) + 'px').style('top', (my - 36) + 'px');
+            tip.style('left', Math.max(4, Math.min(mx + 12, box.clientWidth - tw - 4)) + 'px').style('top', Math.max(4, my - 36) + 'px');
           })
           .on('mouseleave', () => tip.style('opacity', 0));
         acc += v;
