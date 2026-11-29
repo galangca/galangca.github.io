@@ -31,8 +31,8 @@
   <script>
     (function () {
       var pref = null;
-      try { pref = localStorage.getItem('cmg-garden-theme'); } catch (e) {}
-      var isDark = pref ? pref === 'dark' : true;
+      try { pref = localStorage.getItem('cmg-theme') || localStorage.getItem('cmg-garden-theme'); } catch (e) {}
+      var isDark = pref === 'light' ? false : true;
       var root = document.documentElement;
       root.dataset.theme = isDark ? 'dark' : 'light';
       root.classList.toggle('dark', isDark);
@@ -356,7 +356,16 @@
               <span class="inline-block w-3 h-3 shrink-0 rounded-full border-2" style="border-color: var(--success);"></span>
               <span>Strong evidence · Confirmed · Measured</span>
             </div>
-            <div class="text-[var(--muted-foreground)] pt-0.5">Pinch to zoom · Drag to pan · Tap node to inspect</div>
+            <div class="text-[var(--muted-foreground)] pt-0.5">Pinch to zoom · Drag to pan · Tap node to see links · Double-tap to inspect</div>
+          </div>
+        </div>
+
+        <!-- Mobile Node Preview Bar (first tap shows connections; double-tap node or tap Details to open panel) -->
+        <div id="mobileNodeBar" class="hidden md:hidden absolute bottom-12 left-2 right-2 z-10 floating-surface border border-[var(--border)] rounded-lg px-3 py-2 shadow-lg text-xs items-center justify-between gap-2.5">
+          <div id="mobileNodeBarInfo" class="min-w-0 flex-1"></div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btnMobileNodeOpen" type="button" class="px-3 py-1.5 rounded-md font-medium tab-active whitespace-nowrap">Details</button>
+            <button id="btnMobileNodeClear" type="button" class="h-8 w-8 rounded-md border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] flex items-center justify-center" aria-label="Clear selection">×</button>
           </div>
         </div>
 
@@ -730,6 +739,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     aside.classList.toggle('w-96', !narrow);
     backdrop.classList.toggle('hidden', !(narrow && state.inspectorOpen));
     toggleBtn.classList.toggle('pill-active', state.inspectorOpen);
+    syncMobileSelectionBar();
   }
 
   function syncMobileMapPopovers() {
@@ -766,6 +776,29 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     if (searchEl) {
       searchEl.placeholder = window.innerWidth < 640 ? 'Search…' : `Search ${NODES.length} records, authors...`;
     }
+    syncMobileSelectionBar();
+  }
+
+  function syncMobileSelectionBar() {
+    const bar = document.getElementById('mobileNodeBar');
+    const info = document.getElementById('mobileNodeBarInfo');
+    if (!bar || !info) return;
+    const isMobile = window.innerWidth < 768;
+    const show = isMobile && state.view === 'map' && Boolean(state.selectedId) && !state.inspectorOpen && !state.mobileLinksOpen && !state.mobileControlsOpen;
+    bar.classList.toggle('hidden', !show);
+    bar.classList.toggle('flex', show);
+    if (!show) return;
+    const n = NODE_MAP.get(state.selectedId);
+    if (!n) return;
+    const m = TYPE_META[n.t];
+    const deg = getActiveDeg(n);
+    info.innerHTML = `
+      <div class="flex items-center gap-1.5 min-w-0">
+        ${shapeIconSvg(n.t, 12)}
+        <span class="font-semibold text-[var(--foreground)] truncate">${esc(n.title)}</span>
+      </div>
+      <div class="text-[var(--muted-foreground)] truncate mt-0.5">${m.short} · ${deg} link${deg === 1 ? '' : 's'} · Double-tap node for details</div>
+    `;
   }
 
   function closeMobileMapPopovers() {
@@ -2071,7 +2104,18 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
 
     if (!isCancel && !dragMoved && state.view === 'map') {
       if (wasNode) {
-        selectNode(wasNode.id, true, true);
+        const isMobileTap = e.pointerType === 'touch' || window.innerWidth < 768;
+        if (isMobileTap) {
+          if (state.selectedId === wasNode.id) {
+            // Double-tap / second tap on the focused node opens the Inspector drawer
+            selectNode(wasNode.id, false, true);
+          } else {
+            // First tap highlights connections on the map without opening the drawer
+            selectNode(wasNode.id, true, false);
+          }
+        } else {
+          selectNode(wasNode.id, true, true);
+        }
       } else {
         // Tap/click empty background deselects cleanly!
         if (state.selectedId) {
@@ -2283,6 +2327,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     backBtn.classList.toggle('hidden', state.trail.length === 0);
     clearBtn.classList.toggle('hidden', !state.selectedId);
     trailCount.textContent = state.trail.length ? `(${state.trail.length})` : '';
+    syncMobileSelectionBar();
 
     // Clickable breadcrumb trail chips
     if (state.trail.length > 0) {
@@ -3487,6 +3532,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
   // ===== VIEW SWITCHING & CONTROLS =====
   function switchView(viewName, afterMapReady = null) {
     state.view = viewName;
+    syncMobileSelectionBar();
     document.querySelectorAll('.view-pane').forEach(el => el.classList.add('hidden'));
     document.getElementById('view-' + viewName).classList.remove('hidden');
     document.querySelectorAll('.view-btn').forEach(btn => {
@@ -3646,6 +3692,21 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
     if (state.view === 'beds') highlightSelectedCard();
   });
 
+  const btnMobileNodeOpen = document.getElementById('btnMobileNodeOpen');
+  if (btnMobileNodeOpen) {
+    btnMobileNodeOpen.addEventListener('click', () => {
+      if (state.selectedId) setInspectorOpen(true);
+    });
+  }
+  const btnMobileNodeClear = document.getElementById('btnMobileNodeClear');
+  if (btnMobileNodeClear) {
+    btnMobileNodeClear.addEventListener('click', () => {
+      state.selectedId = null;
+      renderInspector();
+      if (state.view === 'map') drawMap();
+    });
+  }
+
   // Keyboard Shortcuts: /, Esc, 1-4, f, i
   window.addEventListener('keydown', e => {
     const tag = (e.target && e.target.tagName || '').toLowerCase();
@@ -3739,7 +3800,7 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       }
       if (icon) icon.textContent = isDark ? '☀' : '☾';
       if (persist) {
-        try { localStorage.setItem('cmg-garden-theme', mode); } catch (e) {}
+        try { localStorage.setItem('cmg-theme', mode); } catch (e) {}
       }
       window.dispatchEvent(new Event('themechange'));
     };
@@ -3755,11 +3816,17 @@ const GARDEN_DATA = /*__GARDEN_DATA_START__*/{"meta":{"practices":"2026-11-11","
       });
     }
 
+    window.addEventListener('storage', e => {
+      if (e.key === 'cmg-theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
+        applyTheme(e.newValue, false);
+      }
+    });
+
     if (window.matchMedia) {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
       const onMediaChange = e => {
         let saved = null;
-        try { saved = localStorage.getItem('cmg-garden-theme'); } catch (err) {}
+        try { saved = localStorage.getItem('cmg-theme') || localStorage.getItem('cmg-garden-theme'); } catch (err) {}
         if (!saved) applyTheme(e.matches ? 'dark' : 'light', false);
       };
       if (mq.addEventListener) mq.addEventListener('change', onMediaChange);
