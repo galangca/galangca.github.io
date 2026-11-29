@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" class="light" data-theme="light">
+<html lang="en" class="dark" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Adoption Evidence Garden | Carl Michael Galang, PhD</title>
   <meta name="description" content="Interactive visual map of 269 evidence-rated AI adoption practices, company cases, empirical studies, viral claim checks, payback figures, and published assessments from ai-first.company (CC BY 4.0)." />
-  <meta name="theme-color" content="#f4f1e8" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#1b1c18" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0b0e" media="(prefers-color-scheme: dark)" />
   <link rel="icon" href="../assets/images/favicon.png" />
   <link rel="canonical" href="https://galangca.github.io/tools/ai-adoption-garden.html" />
   <meta property="og:type" content="website" />
@@ -32,7 +32,7 @@
     (function () {
       var pref = null;
       try { pref = localStorage.getItem('cmg-garden-theme'); } catch (e) {}
-      var isDark = pref ? pref === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var isDark = pref ? pref === 'dark' : true;
       var root = document.documentElement;
       root.dataset.theme = isDark ? 'dark' : 'light';
       root.classList.toggle('dark', isDark);
@@ -64,50 +64,50 @@
     html.light,
     html[data-theme="light"] {
       color-scheme: light;
-      --background: #f4f1e8;
-      --card: #faf8f1;
-      --sidebar: #efebdf;
-      --border: #d6d0bd;
-      --card-border: #cbc4ae;
-      --foreground: #23231f;
-      --muted-foreground: #5c594f;
-      --placeholder: #7a7669;
-      --primary: #2f6b3a;
-      --primary-foreground: #faf8f1;
-      --link: #24572e;
-      --success: #1f7a4c;
-      --warning: #b4690e;
-      --error: #b8332a;
-      --chart-1: #2f6b3a;
-      --chart-2: #1d6fa5;
-      --chart-3: #c26a19;
-      --chart-4: #0e7c7b;
-      --chart-5: #7c4dff;
-      --chart-6: #b83b6e;
+      --background: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --link: #2563eb;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #d97706;
+      --chart-3: #059669;
+      --chart-4: #7c3aed;
+      --chart-5: #e11d48;
+      --chart-6: #0284c7;
     }
     html.dark,
     html[data-theme="dark"] {
       color-scheme: dark;
-      --background: #1b1c18;
-      --card: #212219;
-      --sidebar: #262720;
-      --border: #383a30;
-      --card-border: #43463a;
-      --foreground: #e6e4d9;
-      --muted-foreground: #a4a193;
-      --placeholder: #7f7d71;
-      --primary: #8fcf8a;
-      --primary-foreground: #172116;
-      --link: #9bd996;
-      --success: #52c985;
-      --warning: #e9a949;
-      --error: #ee746c;
-      --chart-1: #7ec97a;
-      --chart-2: #62b6f5;
-      --chart-3: #f0a14b;
-      --chart-4: #4fd1c5;
-      --chart-5: #b591ff;
-      --chart-6: #f27aa8;
+      --background: #0a0b0e;
+      --card: #12141a;
+      --sidebar: #0e1015;
+      --border: #232733;
+      --card-border: #2d3343;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --link: #60a5fa;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #4f8ff7;
+      --chart-2: #f5b932;
+      --chart-3: #34d399;
+      --chart-4: #a78bfa;
+      --chart-5: #f87171;
+      --chart-6: #38bdf8;
     }
     * { box-sizing: border-box; }
     html, body {
