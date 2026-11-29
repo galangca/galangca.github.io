@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="About the AI Adoption Evidence Garden: data provenance (CC BY 4.0, Paweł Szczęsny, ai-first.company), how editorial and source-matched links work, and why Carl Michael Galang built this interactive map.">
+  <meta name="theme-color" content="#f4f1e8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1c18" media="(prefers-color-scheme: dark)">
+  <title>About AI Adoption Evidence Garden | Carl Michael Galang, PhD</title>
+  <link rel="icon" href="../assets/images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script src="../assets/js/nav.js" defer></script>
+  <link rel="canonical" href="https://galangca.github.io/tools/ai-adoption-garden-about.html">
+  <!-- GoatCounter: privacy-friendly, cookieless visitor counts -->
+  <script data-goatcounter="https://galangca.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="site-nav" aria-label="Main navigation"><div class="in">
+    <a class="home" href="../index.html">~/cmg</a>
+    <a href="../index.html#research">research</a>
+    <a href="../index.html#publications">papers</a>
+    <details class="nav-dropdown"><summary>tools <span aria-hidden="true">▾</span></summary><div class="nav-menu"><a href="index.html">all tools<span>overview of interactive research tools</span></a><a href="ai-adoption-garden.html">ai-adoption-garden<span>evidence-rated AI adoption map</span></a><a href="llm-scales.html">llm-scales<span>validated LLM / GenAI survey scales</span></a><a href="ABDC_Explorer.html">abdc-explorer<span>ABDC journal list, 2010–2025</span></a></div></details>
+    <a href="../cv.html">cv</a>
+    <a href="../index.html#contact">contact</a>
+  </div></nav>
+  <main id="main">
+    <h1><span class="p">~/tools/ai-adoption-garden/</span>about <span class="cursor" aria-hidden="true"></span></h1>
+    <p class="why">Where the data comes from, how the map links records, and why I put this together.</p>
+    <div class="actions">
+      <a href="ai-adoption-garden.html">launch interactive map →</a>
+      <a href="index.html">← all tools</a>
+      <a href="https://www.ai-first.company/data/">ai-first.company data ↗</a>
+    </div>
+
+    <div class="stats" aria-label="Corpus at a glance">
+      <div class="stat"><b>269</b><span>evidence records</span></div>
+      <div class="stat"><b>298</b><span>editorial links</span></div>
+      <div class="stat"><b>98</b><span>source-matched links</span></div>
+      <div class="stat"><b>CC BY 4.0</b><span>open data licence</span></div>
+    </div>
+
+    <h2 id="why">why I built this</h2>
+    <p>My work at the McMaster Digital Transformation Research Centre (DeGroote School of Business, McMaster University) sits at the intersection of cognitive science, human–AI interaction, and organizational adoption of AI. Anyone reading the workplace AI literature quickly runs into the same problem: peer-reviewed field experiments, company press releases, vendor case studies, and recycled viral statistics all circulate side by side with the same level of confidence.</p>
+    <p>When I came across the open datasets at <a href="https://www.ai-first.company/">ai-first.company</a>, I wanted a way to see the whole evidence web at once. Reading individual entries on a website is useful when you already know what you are looking for, yet many of the interesting patterns live in the connections: which management practices rest on peer-reviewed evidence, which ones are actively contested, which named company failures happened when a specific practice was missing, and which widely repeated statistics fall apart once checked against their original source.</p>
+    <p>I built and shared the <a href="ai-adoption-garden.html">AI Adoption Evidence Garden</a> so researchers, students, and practitioners can explore those 269 records visually, filter by evidence strength or outcome, and jump straight to the underlying papers, tribunal decisions, and published assessments.</p>
+
+    <h2 id="data">where the data comes from</h2>
+    <p>Every record in this tool comes from the open datasets behind <a href="https://www.ai-first.company/">ai-first.company</a> and its public MCP server (<code>mcp.ai-first.company</code>), created and curated by Dr. Paweł Szczęsny. The datasets are published under the <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International (CC BY 4.0)</a> licence.</p>
+    <dl>
+      <dt>credit</dt><dd>Data: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, Paweł Szczęsny, <a href="https://www.ai-first.company/data/">ai-first.company</a></dd>
+      <dt>source data</dt><dd><a href="https://www.ai-first.company/data/">ai-first.company/data/</a> and MCP server <code>mcp.ai-first.company</code></dd>
+      <dt>licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International (CC BY 4.0)</a></dd>
+      <dt>records</dt><dd>269 records across six tables: 31 management practices (snapshot 2026-11-11), 43 company cases (2026-10-28), 55 empirical studies (2026-10-25), 31 viral claim checks (2026-11-11), 88 payback figures (2026-10-13), and 21 published psychometric assessments (2026-11-05).</dd>
+    </dl>
+
+    <h2 id="links">how the links work</h2>
+    <p>The interactive map draws two layers of connections between records, totalling 396 links:</p>
+    <ul class="decisions">
+      <li>298 original editorial links taken directly from the ai-first.company datasets. These capture curated relationships: studies that support or limit a practice, practices applied or missing in a company case, practices added later, viral claims checked against a study, and payback figures drawn from a study.</li>
+      <li>98 optional source-matched cross-links added when assembling the graph. Two records receive a source-matched link when they cite the same underlying paper or primary source outside the curated editorial cross-references. You can turn this layer on or off at any time using the <code>Source-matched</code> toggle in the map legend.</li>
+    </ul>
+
+    <h2 id="views">how to explore the map</h2>
+    <dl>
+      <dt>constellation</dt><dd>Interactive canvas with three layouts: Clustered Garden (six management themes plus specialized groves), Evidence Rings, and Force Network. Click any node to open its full dossier in the Evidence Inspector, drag nodes to untangle dense clusters, or use the Spotlight menu to isolate contested practices, failures, or peer-reviewed studies.</dd>
+      <dt>garden beds</dt><dd>Filterable cards for each record type, plus a dedicated Payback Figures explorer and an Assessments comparison matrix.</dd>
+      <dt>matrix</dt><dd>Theme × Evidence breakdown showing how management practices distribute across Strong, Moderate, Emerging, and Common practice ratings.</dd>
+      <dt>guided walks</dt><dd>Six curated trails through the corpus, including contested practices, named failures tied to missing practices, viral AI statistics checked against primary sources, and strongly validated assessments.</dd>
+    </dl>
+
+    <h2 id="limits">limits</h2>
+    <p>This visualization bundles a static snapshot of the ai-first.company datasets from October and November 2026. The underlying corpus is actively maintained by Dr. Paweł Szczęsny, so check <a href="https://www.ai-first.company/">ai-first.company</a> for newer records or revisions, and confirm figures against the linked primary papers before citing them in scholarly work.</p>
+
+    <footer>
+      <p>© 2026 Carl Michael Galang · Data: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, Paweł Szczęsny, <a href="https://www.ai-first.company/data/">ai-first.company</a></p>
+      <p>Explicit disclaimer: this website and interactive interface were designed with generative AI. The underlying evidence corpus is created and curated by Dr. Paweł Szczęsny (ai-first.company, CC BY 4.0).</p>
+    </footer>
+  </main>
+</body>
+</html>

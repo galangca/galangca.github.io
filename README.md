@@ -14,6 +14,9 @@ The previous design is preserved in `archive/legacy-site/`.
 - `assets/js/nav.js`: closes the tools dropdown on an outside click or Escape
 - `assets/js/papers.js`: paper filters and the self-updating counts on the homepage
 - `assets/data/scholar.json`: citation count and h-index, refreshed every Monday from Google Scholar (via SerpAPI; needs the `SERPAPI_KEY` repo secret) by `.github/workflows/scholar.yml` (runs `scripts/update_scholar.py`; trigger it by hand from the Actions tab)
+- `tools/index.html`: landing page introducing all interactive research tools
+- `tools/ai-adoption-garden.html`: AI Adoption Evidence Garden, an interactive map of 269 evidence-rated records and 396 links from `ai-first.company` (CC BY 4.0, Paweł Szczęsny)
+- `tools/ai-adoption-garden-about.html`: data provenance, licensing, and background for the AI Adoption Evidence Garden
 - `tools/ABDC_Explorer.html`: standalone ABDC Journal Quality Explorer (styles are inline)
 - `tools/llm-scales.html` + `assets/js/scales.js`: LLM Scale Finder, a searchable catalogue of validated LLM / GenAI survey scales; its data is `assets/data/llm-scales.json`
 - `tools/llm-scales-method.html`: how the scale list was made (model, agents, time, prompts); `assets/data/llm-scales-workflow.js` is the workflow script it links to

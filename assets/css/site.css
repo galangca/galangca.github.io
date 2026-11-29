@@ -109,6 +109,7 @@ h3.yh span { color: var(--muted); font-weight: 400; }
 .timeline dd b { display: block; font-weight: 600; }
 .timeline dd span { display: block; color: var(--muted); font-size: .9rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 1.2rem; margin: 1.4rem 0 0; font-family: var(--mono); font-size: .9rem; }
+.tool-actions { margin: .55rem 0 0; font-size: .84rem; }
 .pdf { width: 100%; height: min(80vh, 1000px); border: 1px solid var(--line); background: var(--card); margin-top: .8rem; }
 
 /* ---------- llm-scales tool */
