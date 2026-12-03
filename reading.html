@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Books Carl Michael Galang is reading now and has read recently.">
+  <meta name="theme-color" content="#0a0b0e">
+  <script>
+    (function () {
+      var pref = null;
+      try { pref = localStorage.getItem('cmg-theme') || localStorage.getItem('cmg-garden-theme'); } catch (e) {}
+      var isDark = pref !== 'light';
+      var root = document.documentElement;
+      root.dataset.theme = isDark ? 'dark' : 'light';
+      root.classList.toggle('dark', isDark);
+      root.classList.toggle('light', !isDark);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDark ? '#0a0b0e' : '#f8fafc');
+    })();
+  </script>
+  <title>Reading | Carl Michael Galang, PhD</title>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/images/favicon-face.png" sizes="64x64">
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="assets/css/site.css?v=5">
+  <script src="assets/js/nav.js?v=2" defer></script>
+  <link rel="canonical" href="https://galangca.github.io/reading.html">
+  <style>
+    .book-list { list-style: none; padding: 0; margin: 0 0 1.5rem; }
+    .book-list li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 1rem; align-items: start; margin: 0 0 1.4rem; }
+    .book-list img { width: 96px; height: auto; display: block; border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+    .book-list .t { display: block; margin-bottom: .2rem; }
+    @media (max-width: 480px) {
+      .book-list li { grid-template-columns: 72px minmax(0, 1fr); gap: .8rem; }
+      .book-list img { width: 72px; }
+    }
+  </style>
+  <!-- GoatCounter: privacy-friendly, cookieless visitor counts -->
+  <script data-goatcounter="https://galangca.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="site-nav" aria-label="Main navigation"><div class="in">
+    <a class="home" href="index.html">~/cmg</a>
+    <a href="index.html#big-picture">big picture</a>
+    <a href="index.html#research">research</a>
+    <a href="index.html#publications">papers</a>
+    <details class="nav-dropdown"><summary>tools <span aria-hidden="true">▾</span></summary><div class="nav-menu"><a href="tools/index.html">all tools<span>overview of interactive research tools</span></a><a href="tools/ai-adoption-garden.html">ai-adoption-garden<span>evidence-rated AI adoption map</span></a><a href="tools/llm-scales.html">llm-scales<span>validated LLM / GenAI survey scales</span></a><a href="tools/ABDC_Explorer.html">abdc-explorer<span>ABDC journal list, 2010–2025</span></a></div></details>
+    <a href="reading.html" aria-current="page">reading</a>
+    <a href="cv.html">cv</a>
+    <a href="index.html#contact">contact</a>
+  </div></nav>
+  <main id="main">
+    <h1><span class="p">~/carl-michael-galang/</span>reading <span class="cursor" aria-hidden="true"></span></h1>
+    <p class="lede">Books on my nightstand, and the ones that recently left it.</p>
+
+    <!--
+      To add a book, copy one <li> block below and drop its cover
+      (about 330px wide) into assets/images/books/.
+        .t  = title
+        .m  = author(s), year; an optional .note line can follow
+    -->
+
+    <h2 id="now">currently reading <span class="c">2 books</span></h2>
+    <ul class="book-list">
+      <li>
+        <img src="assets/images/books/empire-of-ai.jpg" alt="Cover of Empire of AI by Karen Hao" width="96" height="146" loading="lazy">
+        <div>
+          <span class="t">Empire of AI: Dreams and Nightmares in Sam Altman's OpenAI</span>
+          <div class="m">Karen Hao · 2025</div>
+        </div>
+      </li>
+      <li>
+        <img src="assets/images/books/edge-of-sentience.jpg" alt="Cover of The Edge of Sentience by Jonathan Birch" width="96" height="145" loading="lazy">
+        <div>
+          <span class="t">The Edge of Sentience: Risk and Precaution in Humans, Other Animals, and AI</span>
+          <div class="m">Jonathan Birch · 2024</div>
+        </div>
+      </li>
+    </ul>
+
+    <h2 id="finished">recently finished</h2>
+    <ul class="book-list">
+      <li>
+        <img src="assets/images/books/if-anyone-builds-it.jpg" alt="Cover of If Anyone Builds It, Everyone Dies by Eliezer Yudkowsky and Nate Soares" width="96" height="147" loading="lazy">
+        <div>
+          <span class="t">If Anyone Builds It, Everyone Dies: The Case Against Superintelligent AI</span>
+          <div class="m">Eliezer Yudkowsky &amp; Nate Soares · 2025</div>
+        </div>
+      </li>
+    </ul>
+
+    <footer>
+      <p>© 2026 Carl Michael Galang</p>
+      <p>Explicit disclaimer: this website was designed by generative AI. The research and scholarly work are my own, with collaborators credited where applicable.</p>
+    </footer>
+  </main>
+</body>
+</html>
