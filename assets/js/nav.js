@@ -18,8 +18,10 @@ document.addEventListener('click', function (event) {
   syncScrollPadding();
   window.addEventListener('resize', syncScrollPadding);
 
-  var dropdown = document.querySelector('.nav-dropdown');
-  if (!dropdown) return;
+  var dropdowns = document.querySelectorAll('.nav-dropdown');
+  for (var i = 0; i < dropdowns.length; i++) setupDropdown(dropdowns[i]);
+
+  function setupDropdown(dropdown) {
   var menu = dropdown.querySelector('.nav-menu');
 
   function clampMenu() {
@@ -41,7 +43,10 @@ document.addEventListener('click', function (event) {
   }
 
   dropdown.addEventListener('toggle', function () {
-    if (dropdown.open) clampMenu();
+    if (dropdown.open) {
+      for (var j = 0; j < dropdowns.length; j++) if (dropdowns[j] !== dropdown) dropdowns[j].open = false;
+      clampMenu();
+    }
     else if (menu) { menu.style.left = ''; menu.style.right = ''; }
   });
   window.addEventListener('resize', clampMenu);
@@ -64,6 +69,7 @@ document.addEventListener('click', function (event) {
       dropdown.querySelector('summary').focus();
     }
   });
+  }
 })();
 
 /* Site-wide crisp obsidian dark (default) / cool-white light theme toggle.

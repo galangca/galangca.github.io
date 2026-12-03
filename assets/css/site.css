@@ -78,7 +78,7 @@ h1, h2, h3, dt, nav, footer, .mono, .y, .tag, .open, .stat b, .filters, .cap { f
 .nav-dropdown > summary { display: block; list-style: none; cursor: pointer; color: var(--muted); margin: 0; font-size: inherit; }
 .nav-dropdown > summary::-webkit-details-marker { display: none; }
 .nav-dropdown > summary span { font-size: .7em; }
-.nav-dropdown > summary:hover, .nav-dropdown[open] > summary { color: var(--link); }
+.nav-dropdown > summary:hover, .nav-dropdown[open] > summary, .nav-dropdown:has([aria-current="page"]) > summary { color: var(--link); }
 .nav-menu { position: absolute; right: 0; top: calc(100% + .6rem); z-index: 30; min-width: 15rem; max-width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--line-subtle); border-radius: 6px; padding: .35rem; box-shadow: var(--shadow); }
 .nav-menu a { display: block; padding: .45rem .6rem; color: var(--ink); border-radius: 4px; }
 .nav-menu a:hover { background: var(--hl); color: var(--link); }
