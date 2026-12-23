@@ -143,7 +143,7 @@
   tl.push({
     type: jsPsychCodeGame, on_start: section("Game", "game"),
     script: DIALOGUE[STYLE], ai_name: () => S.ai, nickname: () => S.you,
-    seed: SEED, rounds: ROUNDS, debug: DEBUG, say_ms: num("say", 900, 0, 5000), word_ms: num("type", 80, 0, 1000),
+    seed: SEED, rounds: ROUNDS, debug: DEBUG, say_ms: num("say", 900, 0, 5000), word_ms: num("type", 80, 0, 1000), skip_button: Q.has("skip"),
     data: { phase: "game" },
     on_finish: d => {
       // The AI's own record. Reset deletes exactly this.

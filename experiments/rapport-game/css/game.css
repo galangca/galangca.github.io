@@ -63,3 +63,4 @@ button.cg-peg { cursor: pointer; }
 .example b { width: 110px; font-weight: 500; }
 .dbg { position: fixed; right: 8px; bottom: 6px; z-index: 50; font: 12px var(--mono); color: var(--mark); }
 .mc-stage .mc-prompt { width: 460px; }
+.cg-skip { padding: 5px 11px; font-size: 15px; white-space: nowrap; flex: none; }

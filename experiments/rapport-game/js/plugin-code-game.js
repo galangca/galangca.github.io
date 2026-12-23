@@ -23,6 +23,7 @@ var jsPsychCodeGame = (function (jspsych) {
       max_guesses: { type: P.INT, default: 8 },
       say_ms: { type: P.INT, default: 900 },
       word_ms: { type: P.INT, default: 80 }, // 0 shows each message all at once
+      skip_button: { type: P.BOOL, default: false }, // for demos, not participants
       debug: { type: P.BOOL, default: false },
     },
     data: {
@@ -57,6 +58,29 @@ var jsPsychCodeGame = (function (jspsych) {
       const $ = s => el.querySelector(s);
       const rowsEl = $(".cg-rows"), controls = $(".cg-controls"), log = $(".cg-log"), reply = $(".cg-reply");
       $(".cg-chat h2").textContent = trial.ai_name;
+
+      let over = false, current = null;
+      const finish = skipped => {
+        if (over) return;
+        over = true;
+        el.innerHTML = "";
+        const messages = chatLog.slice(), rounds = roundLog.slice();
+        const ai = messages.filter(m => m.who === "ai");
+        const hints = rounds.flatMap(r => r.moves).filter(m => m.hint);
+        this.jsPsych.finishTrial({
+          rounds_played: rounds.length,
+          rounds_won: rounds.filter(r => r.won).length,
+          game_skipped: skipped,
+          skipped_during_round: skipped && current ? current.round : null,
+          unfinished_guesses: skipped && current ? current.history.length : 0,
+          game_ms: at(), say_ms: trial.say_ms, word_ms: trial.word_ms,
+          ai_messages: ai.length,
+          ai_words: ai.reduce((s, m) => s + m.text.split(" ").length, 0),
+          hints_given: hints.length,
+          hints_followed: hints.filter(m => m.hint.followed).length,
+          answers: { ...answers }, round_log: rounds, chat_log: messages,
+        });
+      };
 
       // ---------- chat ----------
       function bubble(who, text) {
@@ -249,6 +273,7 @@ var jsPsychCodeGame = (function (jspsych) {
         $(".cg-round").textContent = `Round ${n + 1} of ${trial.rounds}`;
         $(".cg-team").textContent = `Codes cracked together: ${wins}`;
         const startedAt = at();
+        current = { round: n + 1, history };
         let won = false;
         while (history.length < trial.max_guesses && !won) {
           const by = history.length % 2 ? "ai" : "person";
@@ -277,11 +302,18 @@ var jsPsychCodeGame = (function (jspsych) {
             await say(slot, { exact: s.exact, misplaced: s.misplaced, left: trial.max_guesses - history.length });
           }
         }
+        current = null;
         roundLog.push({ round: n + 1, code: code.map(k => E.COLOURS[k]), won, guesses: history.length,
           ms: at() - startedAt, moves: history.map(h => ({ ...h, guess: h.guess.map(k => E.COLOURS[k]) })) });
         $(".cg-team").textContent = `Codes cracked together: ${wins + (won ? 1 : 0)}`;
         if (!won) controls.innerHTML = `<p class="cg-status">The code was <span class="cg-pegs">${code.map(peg).join("")}</span></p>`;
         await say(won ? "win" : "lose");
+      }
+
+      if (trial.skip_button) {
+        const b = button("Skip the game", () => finish(true));
+        b.classList.add("cg-skip");
+        $(".cg-chat .cg-head").appendChild(b);
       }
 
       const press = label => new Promise(done => {
@@ -310,18 +342,7 @@ var jsPsychCodeGame = (function (jspsych) {
         }
         await say("close");
         await press("Continue");
-        el.innerHTML = "";
-        const ai = chatLog.filter(m => m.who === "ai");
-        this.jsPsych.finishTrial({
-          rounds_played: roundLog.length,
-          rounds_won: roundLog.filter(r => r.won).length,
-          game_ms: at(), say_ms: trial.say_ms, word_ms: trial.word_ms,
-          ai_messages: ai.length,
-          ai_words: ai.reduce((s, m) => s + m.text.split(" ").length, 0),
-          hints_given: roundLog.flatMap(r => r.moves).filter(m => m.hint).length,
-          hints_followed: roundLog.flatMap(r => r.moves).filter(m => m.hint && m.hint.followed).length,
-          answers, round_log: roundLog, chat_log: chatLog,
-        });
+        finish(false);
       })();
     }
   }
