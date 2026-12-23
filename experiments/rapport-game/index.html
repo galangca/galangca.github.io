@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playing a code game with an AI</title>
+  <link rel="stylesheet" href="vendor/jspsych-8.5.0.css">
+  <link rel="stylesheet" href="css/study.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <header id="ledger" class="mono" aria-label="Progress">
+    <span class="ledger-left">Prototype v0.1</span>
+    <ol class="ledger-steps">
+      <li>Welcome</li><li>Your AI</li><li>Game</li><li>Choice</li><li>Questions</li><li>Finish</li>
+    </ol>
+    <span class="ledger-count"></span>
+  </header>
+  <main id="jspsych-root"></main>
+  <script src="vendor/jspsych-8.5.0.min.js"></script>
+  <script src="vendor/plugin-html-button-response-2.1.0.min.js"></script>
+  <script src="vendor/plugin-survey-html-form-2.1.0.min.js"></script>
+  <script src="vendor/plugin-fullscreen-2.1.0.min.js"></script>
+  <script src="js/plugin-mouse-choice.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/plugin-code-game.js"></script>
+  <script src="js/experiment.js"></script>
+</body>
+</html>

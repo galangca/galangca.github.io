@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapport game prototype</title>
+  <link rel="stylesheet" href="css/study.css">
+  <style>
+    main { max-width: 1040px; margin: 0 auto; padding: 48px 28px 80px; }
+    h2 { font-size: 25px; font-weight: 600; margin: 44px 0 8px; }
+    p { max-width: 66ch; line-height: 1.5; }
+    .go { display: flex; flex-wrap: wrap; gap: 22px; }
+    a.btn { text-decoration: none; margin-top: 14px; text-transform: none; letter-spacing: 0; font: 500 17px var(--serif); }
+    table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.4; }
+    th, td { text-align: left; vertical-align: top; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--paper-lo); }
+    thead th { border-bottom: 1.5px solid var(--ink); }
+    td:first-child { width: 150px; color: var(--ink-2); }
+    td:not(:first-child) { width: 45%; }
+  </style>
+</head>
+<body><main>
+  <h1>Rapport game prototype</h1>
+  <p class="lede">Play the same code game with the same AI, in either social style. Use a computer with a mouse. The short versions have two rounds instead of four.</p>
+  <div class="go">
+    <a class="btn" href="index.html?style=interpersonal&amp;rounds=2&amp;seed=7">Interpersonal, two rounds</a>
+    <a class="btn" href="index.html?style=functional&amp;rounds=2&amp;seed=7">Functional, two rounds</a>
+    <a class="btn" href="index.html">Full version, random style</a>
+    <a class="btn" href="index.html?style=interpersonal&amp;rounds=2&amp;seed=7&amp;type=0">Interpersonal, no typing</a>
+  </div>
+  <p>The two short versions use the same hidden codes, so you can compare them directly. Nothing is uploaded and no bonus is paid.</p>
+  <h2>The two scripts</h2>
+  <p>Words in braces are filled in during the game.</p>
+  <table><thead><tr><th>Moment</th><th>Functional</th><th>Interpersonal</th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script src="js/dialogue.js"></script>
+<script>
+  const names = { greet: "Greeting", hint: "Suggests a peg", propose: "Offers its guess", propose_only: "Only one code left", alternative: "Another idea", fb_low: "0 or 1 exact", fb_mid: "2 exact", fb_high: "3 exact", win: "Code cracked", lose: "Out of guesses", close: "After the last round" };
+  const F = DIALOGUE.functional, I = DIALOGUE.interpersonal, body = document.getElementById("rows");
+  const row = (n, a, b) => { const tr = body.insertRow(); [n, a, b].forEach(t => tr.insertCell().textContent = t); };
+  const list = s => F[s].forEach((t, i) => row(i ? "" : names[s], t, I[s][i]));
+  list("greet");
+  F.questions.forEach((q, i) => {
+    const p = I.questions[i];
+    row("Question " + (i + 1), q.ask, p.ask);
+    q.options.forEach((o, j) => { const u = p.options[j]; row("", o.label + " → " + q.reply[o.id], u.label + " → " + p.reply[u.id]); });
+    row("", "Something else → " + q.reply.other, "Something else → " + p.reply.other);
+  });
+  F.round_start.forEach((r, i) => { row("Round " + (i + 2) + " starts", r.text, I.round_start[i].text); row("(typed answer)", r.fallback, I.round_start[i].fallback); });
+  ["hint", "propose", "propose_only", "alternative", "fb_low", "fb_mid", "fb_high", "win", "lose", "close"].forEach(list);
+</script>
+</body></html>

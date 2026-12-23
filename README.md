@@ -20,6 +20,7 @@ The previous design is preserved in `archive/legacy-site/`.
 - `tools/ABDC_Explorer.html`: standalone ABDC Journal Quality Explorer (styles are inline)
 - `tools/llm-scales.html` + `assets/js/scales.js`: LLM Scale Finder, a searchable catalogue of validated LLM / GenAI survey scales; its data is `assets/data/llm-scales.json`
 - `tools/llm-scales-method.html`: how the scale list was made (model, agents, time, prompts); `assets/data/llm-scales-workflow.js` is the workflow script it links to
+- `experiments/rapport-game/`: jsPsych prototype of a cooperative code game with an AI, then a reset choice. Unlisted and `noindex`, stores nothing online. `demo.html` links to each version and shows both scripts
 - `sitemap.xml`, `robots.txt`, `googlebce983d8863e843d.html`: search engine files (keep the Google file for Search Console)
 
 ## Adding a paper
