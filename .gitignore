@@ -4,6 +4,9 @@ Thumbs.db
 Desktop.ini
 ~$*
 
+# Private research notes and drafts
+/_local/
+
 # Local preview and generated GitHub Pages output
 .browser-qa/
 _site/

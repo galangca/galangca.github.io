@@ -1,5 +1,6 @@
-# Keep historical website files and editable document sources out of GitHub Pages.
+# Keep local notes, historical files, and editable sources out of GitHub Pages.
 exclude:
+  - _local
   - archive
   - documents/source
   - README.md
